@@ -176,6 +176,18 @@
   .dropsel button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 2px;font-size:12px;color:var(--muted)}
   .dropsel button .drops svg{width:14px;height:18px}
   .dropsel button.on{border-color:var(--water);background:var(--water-soft);color:#1e4f78;font-weight:600}
+
+  /* ---- celebration */
+  #party{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;
+         background:rgba(20,40,30,.55);animation:fadein .3s ease-out}
+  #party canvas{position:fixed;inset:0;z-index:2;width:100%;height:100%;pointer-events:none}
+  .party-box{position:relative;z-index:1;width:100%;max-width:360px;text-align:center;background:var(--card);border-radius:24px;
+         padding:30px 22px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+  .party-box .big{font-size:64px;line-height:1}
+  .party-box h2{margin:10px 0 6px;font-size:44px;letter-spacing:1px;color:var(--green);line-height:1.05}
+  .party-box p{margin:0 0 4px;color:var(--muted);font-size:16px}
+  @keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+  @keyframes fadein{from{opacity:0}}
 </style>
 </head>
 <body>
@@ -296,7 +308,7 @@
       <p>Clears all the ticks so the next visit starts fresh.</p>
       <button class="btn small ghost" id="reset">Start a new watering round</button>
     </div>
-    <div class="foot">v3.1 · 2026-12-18</div>
+    <div class="foot">v3.2 · 2026-12-18</div>
   </main>
 </section>
 
@@ -353,6 +365,17 @@
     </div>
   </main>
 </section>
+
+<div id="party" class="hidden" role="dialog" aria-label="Thank you">
+  <canvas id="confetti"></canvas>
+  <div class="party-box">
+    <div class="big">🪴💚</div>
+    <h2>THANK YOU!</h2>
+    <p>Every single plant is watered.</p>
+    <p>You're a star – the plants (and we) are very grateful!</p>
+    <button class="btn" id="party-close">Close</button>
+  </div>
+</div>
 
 <script>
 /* ===== Built-in plants of House 1 =====
@@ -426,7 +449,7 @@ const BASE_PLANTS = [
 ];
 /* ===== end of built-in plants ===== */
 
-const VERSION = "v3.1";
+const VERSION = "v3.2";
 const KEY = "plant-watering-v1";        // watering ticks
 const CKEY = "plant-watering-custom";   // rooms / plants / photos added on this phone
 
@@ -634,6 +657,7 @@ document.addEventListener("click", e=>{
   if(navigator.vibrate) navigator.vibrate(30);
   renderTop();
   flipTo(nextOpen(), 1);
+  if(PLANTS.every(p=>state.watered[p.id])) celebrate();   // last plant: party!
 });
 
 // swipe left/right on the card
@@ -924,6 +948,56 @@ document.getElementById("c-save").addEventListener("click", ()=>{
   current = room; state.room = room; save();
   focusId = p.id; go("house1");
 });
+
+/* =================== celebration: popup + confetti + fanfare =================== */
+function fanfare(){
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+    const ac = new AC(), out = ac.createGain(); out.gain.value = .22; out.connect(ac.destination);
+    const n = f => 440*Math.pow(2,(f-69)/12);   // midi -> Hz
+    // ta-ta-ta TAAA, ta-TAAAA
+    const tune = [[72,0,.13],[76,.15,.13],[79,.30,.13],[84,.45,.5],[79,.98,.16],[84,1.16,1.0]];
+    const chord = [[60,1.16],[64,1.16],[67,1.16]];
+    const note = (m,t,d,type,vol) => {
+      const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime+.05+t;
+      o.type = type; o.frequency.value = n(m);
+      g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(vol,t0+.02);
+      g.gain.setValueAtTime(vol,t0+d*.7); g.gain.exponentialRampToValueAtTime(.001,t0+d+.25);
+      o.connect(g); g.connect(out); o.start(t0); o.stop(t0+d+.3);
+    };
+    tune.forEach(([m,t,d])=>{ note(m,t,d,"square",.35); note(m+12,t,d,"triangle",.25); });
+    chord.forEach(([m,t])=>note(m,t,1.0,"triangle",.3));
+    setTimeout(()=>ac.close(), 3500);
+  }catch(e){}
+}
+function confetti(){
+  const c = document.getElementById("confetti"), x = c.getContext("2d");
+  const W = c.width = innerWidth*devicePixelRatio, H = c.height = innerHeight*devicePixelRatio, k = devicePixelRatio;
+  const cols = ["#2f7fc1","#4f8a6a","#f2c230","#ec7a2b","#e85d8a","#8fd19e","#ffffff"];
+  const bits = Array.from({length:180}, (_,i)=>({
+    x: W/2 + (Math.random()-.5)*W*.2, y: H*.55, vx:(Math.random()-.5)*16*k, vy:(-Math.random()*20-8)*k,
+    w:(6+Math.random()*6)*k, h:(8+Math.random()*10)*k, r:Math.random()*6, vr:(Math.random()-.5)*.3,
+    c:cols[i%cols.length], drop:Math.random()<.18 }));
+  const t0 = performance.now();
+  (function frame(t){
+    x.clearRect(0,0,W,H);
+    bits.forEach(b=>{
+      b.vy += .45*k; b.vx *= .99; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+      x.save(); x.translate(b.x,b.y); x.rotate(b.r); x.fillStyle = b.c;
+      if(b.drop){ x.beginPath(); x.moveTo(0,-b.h*.6); x.quadraticCurveTo(b.w*.7,0,0,b.h*.5); x.quadraticCurveTo(-b.w*.7,0,0,-b.h*.6); x.fill(); }
+      else x.fillRect(-b.w/2,-b.h/2,b.w,b.h*Math.abs(Math.cos(b.r)));
+      x.restore();
+    });
+    if(t-t0 < 4500 && !document.getElementById("party").classList.contains("hidden")) requestAnimationFrame(frame);
+    else x.clearRect(0,0,W,H);
+  })(t0);
+}
+function celebrate(){
+  fanfare();   // must start inside the tap, or phones block the sound
+  setTimeout(()=>{ document.getElementById("party").classList.remove("hidden"); confetti(); }, 350);
+  if(navigator.vibrate) navigator.vibrate([60,40,60,40,200]);
+}
+document.getElementById("party-close").addEventListener("click", ()=>document.getElementById("party").classList.add("hidden"));
 
 route();
 </script>
