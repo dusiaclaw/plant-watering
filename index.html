@@ -75,11 +75,11 @@
 
   /* ---- plant card */
   .plant{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-  .photo{position:relative;overflow:hidden;display:flex;justify-content:center;background:#1d241f}
-  .frame{position:relative;height:var(--fh);max-width:100%}
-  .frame img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
+  .photo{position:relative;overflow:hidden;background:#1d241f;height:var(--fh)}
+  .frame{position:absolute;left:0;top:0;width:100%;height:100%}
+  .frame img{display:block;width:100%;height:100%}
   .ring{position:absolute;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);
-        border:3px solid #fff;box-shadow:0 0 0 3px var(--water),0 0 0 2000px rgba(0,0,0,.52);
+        border:3px solid #fff;box-shadow:0 0 0 3px var(--water),0 0 0 3000px rgba(0,0,0,.28);
         pointer-events:none;animation:pulse 2.2s ease-in-out infinite}
   @keyframes pulse{50%{border-color:#bfe0ff}}
   .badge{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;padding:4px 9px;border-radius:99px}
@@ -397,7 +397,7 @@
       <p>Clears all the ticks so the next visit starts fresh.</p>
       <button class="btn small ghost" id="reset">Start a new watering round</button>
     </div>
-    <div class="foot">v3.12 · 2026-12-18</div>
+    <div class="foot">v3.13 · 2026-12-18</div>
   </main>
 </section>
 
@@ -537,14 +537,10 @@ const BASE_PLANTS = [
   {id:"parlour-palm", room:"bedroom", name:"Palm – small", photo:"bedroom-1.jpg", x:79, y:52, r:40,
    where:"Chest of drawers, RIGHT (white pot, next to the thermometer)", drops:2,
    note:"Pour onto the soil, not the leaves."},
-  {id:"lego-orchid-small", room:"bedroom", name:"Orchid – small (orange pot) 🧱", photo:"bedroom-2.jpg", x:27, y:64, r:36,
-   where:"White shelf, LEFT – the little one in the orange pot", drops:0,
-   note:"Gotcha! 😄 This orchid is made of LEGO bricks. It has never been thirsty in its life. Just tick it off.",
-   warn:"Do NOT water! It's LEGO – water only makes a puddle. 🧱"},
-  {id:"lego-orchid-big", room:"bedroom", name:"Orchid – big (grey pot) 🧱", photo:"bedroom-2.jpg", x:58, y:46, r:62,
-   where:"White shelf, next to the small orange-pot orchid", drops:0,
-   note:"Also LEGO! 🧱 Zero water, zero fertiliser, zero drama. Admire the flowers, then tick the box.",
-   warn:"Do NOT water! Plastic flowers, real puddles. A quick dusting is the only care it needs."},
+  {id:"lego-orchids", room:"bedroom", name:"Orchids (both pots) 🧱", photo:"bedroom-2.jpg", x:45, y:52, r:80,
+   where:"White shelf – the small one in the orange pot and the big one in the grey pot", drops:0,
+   note:"Gotcha! 😄 Both orchids are made of LEGO bricks. Zero water, zero fertiliser, zero drama – admire the flowers, then tick the box.",
+   warn:"Do NOT water! Plastic flowers, real puddles. A quick dusting is the only care they need. 🧱"},
 
   // ---- Office
   {id:"dracaena", room:"office", name:"Dracaena", photo:"office-1.jpg", x:54, y:50, r:82,
@@ -562,7 +558,7 @@ const BASE_PLANTS = [
 ];
 /* ===== end of built-in plants ===== */
 
-const VERSION = "v3.12";
+const VERSION = "v3.13";
 const KEY = "plant-watering-v1";        // watering ticks
 const CKEY = "plant-watering-custom";   // rooms / plants / photos added on this phone
 const RKEY = "plant-watering-records";  // Hall of Fame
@@ -737,11 +733,12 @@ function cardHTML(){
   }
   const p = ps[pos], w = state.watered[p.id], n = photoCount(p);
   return '<article class="plant'+(w?' done':'')+'">'+
-    '<div class="photo"><div class="frame"><img src="'+photoSrc(p)+'" alt="'+esc(p.name)+'">'+
-      '<div class="ring" style="left:'+p.x+'%;top:'+p.y+'%;width:'+p.r+'%"></div>'+
+    '<div class="photo"><div class="frame" data-x="'+p.x+'" data-y="'+p.y+'" data-r="'+p.r+'" data-a="'+photoAspect(p)+'">'+
+      '<img src="'+photoSrc(p)+'" alt="'+esc(p.name)+'">'+
+      '<div class="ring" style="left:'+p.x+'%;top:'+p.y+'%;width:'+p.r+'%"></div></div>'+
       (n>1 ? '<span class="badge">'+photoIndex(p)+' of '+n+' plants in this photo</span>' : '')+
       (w ? '<div class="stamp"><span>✓</span>Watered<small>'+fmtTime(w)+'</small></div>' : '')+
-    '</div></div>'+
+    '</div>'+
     '<div class="body">'+
       '<h3>'+esc(p.name)+'</h3>'+
       (p.where ? '<div class="where">📍 '+esc(p.where)+'</div>' : '<div class="where"></div>')+
@@ -756,7 +753,22 @@ function render(){
   const p = roomPlants(current)[pos];
   document.querySelector(".stage").classList.toggle("tall", !!(p && p.warn));   // make room for the warning box
   document.getElementById("card").innerHTML = cardHTML();
+  zoomPhoto();
 }
+// zoom the photo so the circled plant is big and centred, while the picture still fills the box
+function zoomPhoto(){
+  const f = document.querySelector("#card .frame"); if(!f) return;
+  const box = f.parentElement, Cw = box.clientWidth, Ch = box.clientHeight;
+  const x = +f.dataset.x/100, y = +f.dataset.y/100, r = +f.dataset.r/100, a = +f.dataset.a;   // a = height/width
+  const cover = Math.max(Cw, Ch/a);                           // smallest width that fills the box
+  let Iw = 0.6*Math.min(Cw, Ch)/r;                            // circle ≈ 60% of the box
+  Iw = Math.max(cover, Math.min(Iw, cover*2.6));              // never leave gaps, never zoom absurdly far
+  const Ih = Iw*a;
+  const left = Math.min(0, Math.max(Cw-Iw, Cw/2 - x*Iw));
+  const top  = Math.min(0, Math.max(Ch-Ih, Ch/2 - y*Ih));
+  Object.assign(f.style, {width:Iw+"px", height:Ih+"px", left:left+"px", top:top+"px"});
+}
+window.addEventListener("resize", ()=>{ if(view==="house1") zoomPhoto(); });
 
 // flip the card over to a new position (dir 1 = forward, -1 = back)
 function flipTo(newPos, dir){
