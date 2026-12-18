@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f5d46">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Plant watering</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪴</text></svg>">
+<style>
+  :root{
+    --bg:#f4f1ea; --card:#fffdf8; --ink:#1f2a24; --muted:#6b7a70;
+    --green:#2f5d46; --green-2:#4f8a6a; --leaf:#e3eee6;
+    --water:#2f7fc1; --water-soft:#dcebf7; --line:#e4ded2;
+    --done:#e9f3ec;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg);color:var(--ink);padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+  header{background:var(--green);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 18px}
+  header h1{margin:0;font-size:22px;letter-spacing:.2px}
+  header p{margin:4px 0 0;opacity:.85;font-size:14px}
+  .progress{margin-top:14px;background:rgba(255,255,255,.22);border-radius:99px;height:12px;overflow:hidden}
+  .progress i{display:block;height:100%;width:0;background:#bfe6cc;border-radius:99px;transition:width .4s}
+  .progress-label{display:flex;justify-content:space-between;font-size:13px;margin-top:6px;opacity:.95}
+
+  nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:8px;padding:10px 12px;
+      border-bottom:1px solid var(--line);overflow-x:auto}
+  nav button{flex:1 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);
+      border-radius:99px;padding:9px 14px;font:inherit;font-size:15px;white-space:nowrap}
+  nav button.on{background:var(--green);border-color:var(--green);color:#fff}
+  nav button .n{font-size:12px;opacity:.75;margin-left:4px}
+  nav button.complete:not(.on){background:var(--done);border-color:#bcd9c5}
+
+  main{padding:12px;max-width:640px;margin:0 auto}
+  .legend{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+  .legend summary{font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+  .legend summary::after{content:"▾";color:var(--muted)}
+  .legend[open] summary::after{content:"▴"}
+  .legend ul{list-style:none;margin:10px 0 0;padding:0}
+  .legend li{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:14px}
+  .legend li .drops{min-width:66px}
+  .legend .tip{font-size:14px;color:var(--muted);margin:8px 0 0}
+
+  .room-title{display:flex;align-items:baseline;justify-content:space-between;margin:6px 4px 10px}
+  .room-title h2{margin:0;font-size:20px}
+  .room-title span{color:var(--muted);font-size:14px}
+
+  .plant{scroll-margin-top:70px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:16px;
+         box-shadow:0 1px 2px rgba(0,0,0,.04);transition:background .3s}
+  .photo{position:relative;overflow:hidden;background:#ddd}
+  .photo img{display:block;width:100%;height:auto}
+  .ring{position:absolute;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);
+        border:3px solid #fff;box-shadow:0 0 0 3px var(--water),0 0 0 2000px rgba(0,0,0,.52);
+        pointer-events:none;animation:pulse 2.2s ease-in-out infinite}
+  @keyframes pulse{50%{border-color:#bfe0ff}}
+  .badge{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;
+         padding:4px 9px;border-radius:99px}
+  .shared{position:absolute;right:10px;top:10px;background:var(--water);color:#fff;font-size:12px;
+          padding:4px 9px;border-radius:99px}
+  .body{padding:14px 16px 16px}
+  .body h3{margin:0;font-size:19px}
+  .where{color:var(--muted);font-size:14px;margin:2px 0 10px}
+  .amount{display:flex;align-items:center;gap:12px;background:var(--water-soft);border-radius:12px;padding:10px 12px}
+  .amount b{display:block;font-size:15px}
+  .amount small{color:#3d5a72;font-size:13px}
+  .drops{display:inline-flex;gap:3px;flex-shrink:0}
+  .drops svg{width:20px;height:24px}
+  .note{font-size:14.5px;margin:10px 0 0}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;border:0;border-radius:12px;
+       padding:15px;font:inherit;font-weight:600;font-size:17px;background:var(--green);color:#fff}
+  .btn:active{transform:scale(.98)}
+
+  .plant.done{background:var(--done);border-color:#c9e2d1}
+  .plant.done .photo,.plant.done .amount,.plant.done .note{display:none}
+  .plant.done .body{display:flex;align-items:center;gap:12px;padding:12px 14px}
+  .plant.done .body h3{font-size:16px}
+  .plant.done .where{margin:0}
+  .plant.done .info{flex:1;min-width:0}
+  .thumb{display:none;width:52px;height:52px;border-radius:10px;flex-shrink:0;background-repeat:no-repeat}
+  .plant.done .thumb{display:block}
+  .plant.done .btn{width:auto;margin:0;padding:9px 12px;font-size:14px;background:transparent;color:var(--green);border:1px solid #bcd9c5}
+
+  .room-done{text-align:center;background:var(--done);border:1px solid #c9e2d1;border-radius:16px;padding:16px;margin-bottom:16px}
+  .room-done b{display:block;font-size:17px}
+  .room-done button{margin-top:10px;border:0;background:var(--green);color:#fff;border-radius:10px;padding:10px 16px;font:inherit}
+
+  .all-done{text-align:center;padding:26px 16px;background:var(--card);border:2px solid var(--green-2);border-radius:18px;margin-bottom:16px}
+  .all-done .big{font-size:46px}
+  .all-done h2{margin:6px 0 4px}
+
+  footer{max-width:640px;margin:10px auto 0;padding:0 16px;color:var(--muted);font-size:13px;text-align:center}
+  footer button{margin-top:10px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:10px 14px;font:inherit;font-size:14px}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🪴 Plant watering</h1>
+  <p id="round-info">Thank you for looking after our plants!</p>
+  <div class="progress"><i id="bar"></i></div>
+  <div class="progress-label"><span id="count">0 of 0 watered</span><span id="left"></span></div>
+</header>
+
+<nav id="tabs"></nav>
+
+<main>
+  <details class="legend" id="legend">
+    <summary>💧 How much water?</summary>
+    <ul id="legend-list"></ul>
+    <p class="tip">Not sure? Push a finger 2–3 cm into the soil. If it still feels damp, give less. Too little is always safer than too much.</p>
+  </details>
+  <div id="all-done" class="all-done hidden">
+    <div class="big">🎉</div>
+    <h2>All plants watered!</h2>
+    <div>Thank you so much 💚</div>
+  </div>
+  <div id="room"></div>
+</main>
+
+<footer>
+  <div>Tap <b>Watered</b> after each plant. Your ticks are saved on this phone.</div>
+  <button id="reset">Start a new watering round</button>
+  <div style="margin-top:12px">v1 · 2026-12-18</div>
+</footer>
+
+<script>
+/* ===== Edit plants here =====
+   photo: image in img/   x,y: centre of the plant in the photo (% of width / height)   r: circle size (% of photo width)
+   drops: 0 = no water, 1 = a little, 2 = medium, 3 = a lot                                                 */
+const AMOUNTS = [
+  {label:"No water this time", hint:"Skip it"},
+  {label:"A little", hint:"about ½ glass · 100 ml"},
+  {label:"Medium", hint:"about 1 glass · 250 ml"},
+  {label:"A lot", hint:"about 2 glasses · 500 ml"},
+];
+
+const ROOMS = [
+  {id:"living",  name:"Living room", emoji:"🛋️"},
+  {id:"bedroom", name:"Bedroom",     emoji:"🛏️"},
+  {id:"office",  name:"Office",      emoji:"💻"},
+];
+
+const PLANTS = [
+  // ---- Living room
+  {id:"date-palm", room:"living", name:"Palm tree", photo:"living-1.jpg", x:50, y:47, r:78,
+   where:"Corner next to the radiator, under the blue painting", drops:2,
+   note:"Pour around the trunk, onto the soil (not the leaves)."},
+  {id:"spider-left", room:"living", name:"Spider plant – left", photo:"living-2.jpg", x:21, y:50, r:30,
+   where:"Window sill above the radiator, LEFT end (cream pot)", drops:2,
+   note:"Water when the top of the soil feels dry."},
+  {id:"money-tree", room:"living", name:"Money tree", photo:"living-2.jpg", x:49, y:42, r:34,
+   where:"Window sill, MIDDLE – the tall one in the white pot", drops:2,
+   note:"Pour slowly all around the braided trunk."},
+  {id:"spider-right", room:"living", name:"Spider plant – right", photo:"living-2.jpg", x:79, y:42, r:24,
+   where:"Window sill, RIGHT end – behind the little Christmas tree", drops:2,
+   note:"Easy to miss! Reach behind the vase and the Christmas tree."},
+  {id:"xmas-tree", room:"living", name:"Little Christmas tree", photo:"living-2.jpg", x:76, y:69, r:38,
+   where:"Round side table next to the sofa, with the fairy lights", drops:2,
+   note:"Keep the soil slightly moist – it must not dry out. Mind the light cable."},
+  {id:"zz-big", room:"living", name:"ZZ plant – big", photo:"living-3.jpg", x:57, y:58, r:58,
+   where:"On the floor next to the balcony door (black pot)", drops:1,
+   note:"Very low-maintenance. Only water if the soil is completely dry."},
+  {id:"zz-basket", room:"living", name:"ZZ plant – in the basket", photo:"living-3.jpg", x:76, y:62, r:24,
+   where:"Woven basket right behind the big ZZ plant", drops:1,
+   note:"Only water if the soil is completely dry."},
+  {id:"peace-lily-big", room:"living", name:"Peace lily – big", photo:"living-4.jpg", x:46, y:56, r:72,
+   where:"On a stool between the TV and the bookshelf", drops:3,
+   note:"The thirstiest plant. If its leaves droop, it needs water – it perks up within a few hours."},
+
+  // ---- Bedroom
+  {id:"fern", room:"bedroom", name:"Fern", photo:"bedroom-1.jpg", x:17, y:59, r:34,
+   where:"Chest of drawers, LEFT", drops:3,
+   note:"Likes to stay moist. Water until a little water reaches the saucer."},
+  {id:"peace-lily-small", room:"bedroom", name:"Peace lily – small", photo:"bedroom-1.jpg", x:46, y:55, r:32,
+   where:"Chest of drawers, MIDDLE (grey pot)", drops:2,
+   note:"If the leaves droop, give it a bit more."},
+  {id:"parlour-palm", room:"bedroom", name:"Palm – small", photo:"bedroom-1.jpg", x:79, y:52, r:40,
+   where:"Chest of drawers, RIGHT (white pot, next to the thermometer)", drops:2,
+   note:"Pour onto the soil, not the leaves."},
+  {id:"basil", room:"bedroom", name:"Basil (smart garden with lamp)", photo:"bedroom-2.jpg", x:24, y:56, r:42,
+   where:"On the dresser, under the white lamp", drops:2,
+   note:"Don't water the pots! Pour water into the tank (opening at the side) until the water-level float shows it's full."},
+  {id:"ceramic-spiky", room:"bedroom", name:"Spiky plant – blue ceramic pot", photo:"bedroom-2.jpg", x:84, y:64, r:32,
+   where:"On the dresser, RIGHT, in the glazed ceramic pot", drops:1,
+   note:"Stores water in its base – just a little, and skip it if the soil is still damp."},
+
+  // ---- Office
+  {id:"dracaena", room:"office", name:"Dracaena", photo:"office-1.jpg", x:54, y:50, r:82,
+   where:"On the desk, pink pot", drops:2,
+   note:"Water when the top 2–3 cm of soil are dry. Brown leaf tips are normal."},
+  {id:"zz-small", room:"office", name:"ZZ plant – small", photo:"office-2.jpg", x:50, y:60, r:52,
+   where:"On the window sill (beige pot)", drops:1,
+   note:"Only water if the soil is completely dry."},
+];
+/* ===== end of plant list ===== */
+
+const KEY = "plant-watering-v1";
+let state = load();
+let current = state.room || ROOMS[0].id;
+
+function load(){
+  try { return JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ return fresh(); }
+}
+function fresh(){ return {started: Date.now(), watered:{}, room:null}; }
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+function dropsSVG(n){
+  let s = '<span class="drops" aria-label="'+n+' of 3 drops">';
+  for(let i=1;i<=3;i++){
+    const on = i<=n;
+    s += '<svg viewBox="0 0 20 24"><path d="M10 1.5C7 6 3 10.5 3 15a7 7 0 0 0 14 0c0-4.5-4-9-7-13.5z" '+
+         (on ? 'fill="#2f7fc1" stroke="#2f7fc1"' : 'fill="none" stroke="#9cb4c8"')+' stroke-width="1.6" stroke-linejoin="round"/>'+
+         (on ? '<path d="M6.5 15.5a3.6 3.6 0 0 0 2.6 3.3" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"/>' : '')+
+         '</svg>';
+  }
+  return s+'</span>';
+}
+
+function fmtTime(ts){
+  const d = new Date(ts);
+  return d.toLocaleDateString(undefined,{weekday:"short", day:"numeric", month:"short"})+", "+
+         d.toLocaleTimeString(undefined,{hour:"2-digit", minute:"2-digit"});
+}
+
+function renderLegend(){
+  document.getElementById("legend-list").innerHTML = AMOUNTS.map((a,i)=>
+    '<li>'+dropsSVG(i)+'<span><b>'+a.label+'</b> – '+a.hint+'</span></li>').join("");
+}
+
+// zoom the small thumbnail onto this plant's circle
+function thumbStyle(p){
+  const s = 100/p.r, a = 4/3, c = v=>Math.max(0,Math.min(100,v));
+  const px = s>1 ? c((p.x/100*s-.5)/(s-1)*100) : 50, py = c((p.y/100*s*a-.5)/(s*a-1)*100);
+  return "background-image:url(img/"+p.photo+");background-size:"+(s*100)+"% auto;background-position:"+px+"% "+py+"%";
+}
+
+function photoCount(photo){ return PLANTS.filter(p=>p.photo===photo).length; }
+function photoIndex(p){ return PLANTS.filter(q=>q.photo===p.photo).indexOf(p)+1; }
+
+function render(){
+  const total = PLANTS.length;
+  const done = PLANTS.filter(p=>state.watered[p.id]).length;
+  document.getElementById("bar").style.width = (100*done/total)+"%";
+  document.getElementById("count").textContent = done+" of "+total+" watered";
+  document.getElementById("left").textContent = done===total ? "All done ✓" : (total-done)+" to go";
+  document.getElementById("round-info").textContent = "Round started "+fmtTime(state.started);
+  document.getElementById("all-done").classList.toggle("hidden", done!==total);
+
+  // tabs
+  document.getElementById("tabs").innerHTML = ROOMS.map(r=>{
+    const ps = PLANTS.filter(p=>p.room===r.id);
+    const d = ps.filter(p=>state.watered[p.id]).length;
+    const complete = d===ps.length;
+    return '<button data-room="'+r.id+'" class="'+(r.id===current?'on ':'')+(complete?'complete':'')+'">'+
+           r.emoji+' '+r.name+'<span class="n">'+(complete?'✓':d+'/'+ps.length)+'</span></button>';
+  }).join("");
+
+  // room
+  const room = ROOMS.find(r=>r.id===current);
+  const ps = PLANTS.filter(p=>p.room===current);
+  const d = ps.filter(p=>state.watered[p.id]).length;
+  // unwatered first (keep original order), watered at the bottom
+  const order = ps.filter(p=>!state.watered[p.id]).concat(ps.filter(p=>state.watered[p.id]));
+  let html = '<div class="room-title"><h2>'+room.emoji+' '+room.name+'</h2><span>'+d+' of '+ps.length+' done</span></div>';
+  if(d===ps.length){
+    const next = ROOMS.find(r=>PLANTS.some(p=>p.room===r.id && !state.watered[p.id]));
+    html += '<div class="room-done"><b>✓ '+room.name+' is done!</b>'+
+            (next ? '<button data-goto="'+next.id+'">Next: '+next.emoji+' '+next.name+' →</button>' : '')+'</div>';
+  }
+  html += order.map(p=>{
+    const w = state.watered[p.id];
+    const n = photoCount(p.photo);
+    return '<article class="plant'+(w?' done':'')+'" id="p-'+p.id+'">'+
+      '<div class="photo"><img src="img/'+p.photo+'" alt="'+p.name+'" loading="lazy">'+
+        '<div class="ring" style="left:'+p.x+'%;top:'+p.y+'%;width:'+p.r+'%"></div>'+
+        (n>1 ? '<span class="badge">Plant '+photoIndex(p)+' of '+n+' in this photo</span><span class="shared">Look for the circle</span>' : '')+
+      '</div>'+
+      '<div class="body">'+
+        '<div class="thumb" style="'+thumbStyle(p)+'"></div>'+
+        '<div class="info"><h3>'+p.name+'</h3>'+
+        '<div class="where">'+(w ? '✓ Watered '+fmtTime(w) : '📍 '+p.where)+'</div></div>'+
+        '<div class="amount">'+dropsSVG(p.drops)+'<div><b>'+AMOUNTS[p.drops].label+'</b><small>'+AMOUNTS[p.drops].hint+'</small></div></div>'+
+        '<p class="note">'+p.note+'</p>'+
+        '<button class="btn" data-toggle="'+p.id+'">'+(w ? 'Undo' : '✓ Watered')+'</button>'+
+      '</div></article>';
+  }).join("");
+  document.getElementById("room").innerHTML = html;
+}
+
+document.addEventListener("click", e=>{
+  const t = e.target.closest("[data-room],[data-toggle],[data-goto]");
+  if(!t) return;
+  if(t.dataset.room || t.dataset.goto){
+    current = t.dataset.room || t.dataset.goto;
+    state.room = current; save(); render();
+    window.scrollTo({top: document.querySelector("nav").offsetTop, behavior:"smooth"});
+    return;
+  }
+  const id = t.dataset.toggle;
+  if(state.watered[id]) delete state.watered[id]; else state.watered[id] = Date.now();
+  save(); render();
+  if(state.watered[id]){
+    if(navigator.vibrate) navigator.vibrate(30);
+    // glide to the next plant still to water (or the "room done" box)
+    const next = document.querySelector("#room .plant:not(.done)") || document.querySelector("#room .room-done");
+    if(next) next.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+});
+
+document.getElementById("reset").addEventListener("click", ()=>{
+  if(confirm("Start a new watering round? All ticks will be cleared.")){
+    state = fresh(); current = ROOMS[0].id; save(); render(); window.scrollTo({top:0});
+  }
+});
+
+renderLegend();
+render();
+</script>
+</body>
+</html>
