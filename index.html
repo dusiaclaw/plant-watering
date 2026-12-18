@@ -99,6 +99,9 @@
   .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;border:0;border-radius:12px;
        padding:14px;font-weight:600;font-size:17px;background:var(--green);color:#fff}
   .btn:active{transform:scale(.98)}
+  .btn.todo{background:#e2e5e1;color:#66706a;border:1px solid #cfd5cf;transition:background .2s,color .2s}
+  .btn.todo .box{display:inline-block;width:20px;height:20px;border:2px solid #9aa49d;border-radius:6px;background:#fff}
+  .btn.todo.on{background:var(--green);color:#fff;border-color:var(--green)}
   .btn.ghost{background:transparent;color:var(--green);border:1px solid #bcd9c5;font-size:15px;padding:12px}
   .btn.blue{background:var(--water)}
   .btn.small{font-size:15px;padding:11px}
@@ -311,7 +314,7 @@
       <p>Clears all the ticks so the next visit starts fresh.</p>
       <button class="btn small ghost" id="reset">Start a new watering round</button>
     </div>
-    <div class="foot">v3.4 · 2026-12-18</div>
+    <div class="foot">v3.5 · 2026-12-18</div>
   </main>
 </section>
 
@@ -453,7 +456,7 @@ const BASE_PLANTS = [
 ];
 /* ===== end of built-in plants ===== */
 
-const VERSION = "v3.4";
+const VERSION = "v3.5";
 const KEY = "plant-watering-v1";        // watering ticks
 const CKEY = "plant-watering-custom";   // rooms / plants / photos added on this phone
 
@@ -617,7 +620,7 @@ function cardHTML(){
       '<div class="amount">'+dropsSVG(p.drops)+'<div><b>'+AMOUNTS[p.drops].label+'</b><small>'+AMOUNTS[p.drops].hint+'</small></div></div>'+
       (p.note ? '<p class="note">'+esc(p.note)+'</p>' : '')+
       (p.warn ? '<div class="warn"><b>⚠️</b><span>'+esc(p.warn)+'</span></div>' : '')+
-      '<button class="btn" data-toggle="'+esc(p.id)+'">'+(w ? '↺ Undo – not watered yet' : '✓ Watered')+'</button>'+
+      '<button class="btn'+(w?'':' todo')+'" data-toggle="'+esc(p.id)+'">'+(w ? '↺ Undo – not watered yet' : '<span class="box"></span> Watered')+'</button>'+
     '</div></article>';
 }
 function render(){
@@ -670,12 +673,20 @@ document.addEventListener("click", e=>{
   const id = t.dataset.toggle;
   if(state.watered[id]){ delete state.watered[id]; delete state.timerEnd; save(); render(); return; }
   state.watered[id] = Date.now();
-  if(PLANTS.every(p=>state.watered[p.id])) state.timerEnd = Date.now();   // ⏱ stops
+  const allDone = PLANTS.every(p=>state.watered[p.id]);
+  if(allDone) state.timerEnd = Date.now();   // ⏱ stops
   save();
   if(navigator.vibrate) navigator.vibrate(30);
-  renderTop();
-  flipTo(nextOpen(), 1);
-  if(PLANTS.every(p=>state.watered[p.id])) celebrate();   // last plant: party!
+  if(allDone) fanfare();   // sound must start inside the tap, or phones block it
+  // show the button turning green with a tick, then flip to the next plant
+  t.classList.add("on"); t.innerHTML = "✓ Watered";
+  busy = true;
+  setTimeout(()=>{
+    busy = false;
+    renderTop();
+    flipTo(nextOpen(), 1);
+    if(allDone) celebrate(true);   // last plant: party!
+  }, 450);
 });
 
 // swipe left/right on the card
@@ -1035,14 +1046,14 @@ const JOKES = [
     "The pineapples grew a little while you were here. Respect for the dedication! 🍍",
     "We're starting to think you moved in. The Zanzibar gem says you're family now. 🏡"]},
 ];
-function celebrate(){
+function celebrate(soundPlayed){
   const tm = document.getElementById("party-time"), jk = document.getElementById("party-joke");
   if(state.timerStart && state.timerEnd){
     const ms = state.timerEnd - state.timerStart, b = JOKES.find(j=>ms/60000 < j.max);
     tm.innerHTML = "It took you<b>"+fmtDur(ms)+"</b>"+b.label;
     jk.textContent = b.lines[Math.floor(Math.random()*b.lines.length)];
   } else { tm.innerHTML = ""; jk.textContent = "You're a star – the plants (and we) are very grateful!"; }
-  fanfare();   // must start inside the tap, or phones block the sound
+  if(!soundPlayed) fanfare();
   setTimeout(()=>{ document.getElementById("party").classList.remove("hidden"); confetti(); }, 350);
   if(navigator.vibrate) navigator.vibrate([60,40,60,40,200]);
 }
