@@ -156,6 +156,11 @@
   .mine .i{flex:1;min-width:0;font-size:14px}
   .mine .i b{display:block;font-size:15px}
   .mine .i span{color:var(--muted)}
+  .mine li.rh{border-top:0;padding:12px 0 2px;font-weight:700;font-size:14px;color:var(--green)}
+  .mine li.off{opacity:.6}
+  .edit{border:1px solid #bcd9c5;background:#fff;color:var(--green);border-radius:10px;padding:8px 10px;font-size:14px;flex-shrink:0}
+  .tag{font-style:normal;font-size:11px;background:#e8eef7;color:#2c5c86;border-radius:99px;padding:1px 7px;margin-left:4px}
+  .tag.add{background:var(--done);color:var(--green)}
   .del{border:1px solid #e7c9c2;background:#fff;color:var(--danger);border-radius:10px;padding:8px 10px;font-size:14px}
 
   /* ---- create mode */
@@ -237,7 +242,11 @@
   #v-home .pic{flex:1;min-height:0;position:relative;overflow:hidden}
   #v-home .collage{position:absolute;inset:0;grid-template-rows:repeat(2,minmax(0,1fr))}
   #v-home .collage img{height:100%;min-height:0;aspect-ratio:auto}
-  #v-home .pic svg{position:absolute;inset:0;width:100%;height:100%}
+  #v-home .pic{display:flex;align-items:center;justify-content:center}
+  #v-home .pic.h1{background:radial-gradient(circle at 50% 60%, #f1f7f2 0%, #dcebe0 100%)}
+  #v-home .pic.h2{background:radial-gradient(circle at 50% 60%, #f6f2e8 0%, #e6dfcf 100%)}
+  #v-home .pic svg.house{width:auto;height:84%;max-width:80%}
+  .wipbadge{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;border-radius:99px;padding:3px 9px}
   #v-home .tile-body{flex:none;padding:9px 14px}
   #v-home .tile h2{font-size:18px}
   #v-home .tile .sub{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -280,26 +289,11 @@
   <main>
     <p class="hello">Thank you for looking after our plants! Pick a house to start.</p>
     <button class="tile house" data-nav="house1">
-      <div class="pic"><div class="collage" id="collage"></div></div>
+      <div class="pic h1"><svg class="house" viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="146" rx="78" ry="8" fill="rgba(0,0,0,.08)"/><rect x="46" y="70" width="108" height="76" rx="4" fill="#fffdf8"/><path d="M32 76 100 20l68 56z" fill="#c4643a" stroke="#c4643a" stroke-width="8" stroke-linejoin="round"/><rect x="128" y="30" width="14" height="28" rx="2" fill="#c4643a"/><rect x="88" y="104" width="26" height="42" rx="3" fill="#2f5d46"/><circle cx="108" cy="126" r="2.2" fill="#f2c230"/><rect x="58" y="88" width="22" height="22" rx="3" fill="#cfe6f7"/><rect x="124" y="88" width="22" height="22" rx="3" fill="#cfe6f7"/><path d="M66 110c0-8 0-12 1-16" stroke="#3c7a52" stroke-width="2" fill="none"/><path d="M67 100c-6-1-9-5-9-9 5 0 8 3 9 9z" fill="#5a9a6b"/><path d="M67 97c5-2 8-6 8-10-5 1-7 4-8 10z" fill="#4f8a6a"/><rect x="61" y="106" width="12" height="6" rx="1" fill="#c8693f"/><path d="M136 110c0-6 0-9 1-12" stroke="#3c7a52" stroke-width="2" fill="none"/><path d="M137 102c-5-1-8-4-8-8 5 0 7 3 8 8z" fill="#5a9a6b"/><rect x="131" y="106" width="12" height="6" rx="1" fill="#c8693f"/><path d="M150 60c-4 6-6 9-6 12a6 6 0 0 0 12 0c0-3-2-6-6-12z" fill="#7cc0f5"/></svg></div>
       <div class="tile-body"><div><h2>House 1<span class="pill" id="h1-pill"></span></h2><div class="sub" id="h1-sub"></div></div><span class="go">›</span></div>
     </button>
     <button class="tile house wip" data-nav="house2">
-      <div class="pic"><svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Work in progress">
-        <rect width="400" height="190" fill="#f6efd9"/>
-        <g opacity=".25" fill="#2f5d46"><circle cx="40" cy="30" r="3"/><circle cx="360" cy="40" r="3"/><circle cx="320" cy="20" r="2"/><circle cx="80" cy="60" r="2"/></g>
-        <rect x="0" y="150" width="400" height="40" fill="#e8dcb8"/>
-        <!-- pot with sprout -->
-        <path d="M171 112h58l-7 42h-44z" fill="#c8693f"/><rect x="166" y="104" width="68" height="12" rx="3" fill="#b45a33"/>
-        <path d="M200 104c0-22 0-34 0-44" stroke="#3c7a52" stroke-width="5" fill="none" stroke-linecap="round"/>
-        <path d="M200 76c-18-2-30-12-32-26 16 0 28 8 32 26z" fill="#5a9a6b"/><path d="M200 66c16-4 26-16 26-30-15 2-25 12-26 30z" fill="#4f8a6a"/>
-        <!-- barrier -->
-        <g transform="translate(40 118)"><rect x="0" y="0" width="320" height="24" rx="4" fill="#f2c230"/>
-          <g fill="#262626"><path d="M18 0h22L22 24H0z"/><path d="M78 0h22L82 24H60z"/><path d="M218 0h22l-18 24h-22z"/><path d="M278 0h22l-18 24h-22z"/></g>
-          <rect x="10" y="24" width="8" height="26" fill="#555"/><rect x="302" y="24" width="8" height="26" fill="#555"/></g>
-        <!-- cone -->
-        <g transform="translate(300 96)"><path d="M14 0h12l14 54H0z" fill="#ec7a2b"/><path d="M9 18h22l3 10H6z" fill="#fff"/><rect x="-6" y="52" width="52" height="7" rx="2" fill="#d4661d"/></g>
-        <text x="200" y="36" text-anchor="middle" font-family="Segoe UI,Roboto,Arial,sans-serif" font-weight="700" font-size="22" fill="#2f5d46">Work in progress</text>
-      </svg></div>
+      <div class="pic h2"><svg class="house" viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="146" rx="78" ry="8" fill="rgba(0,0,0,.08)"/><rect x="46" y="70" width="108" height="76" rx="4" fill="#ece7dc"/><path d="M32 76 100 20l68 56z" fill="#9aa49d" stroke="#9aa49d" stroke-width="8" stroke-linejoin="round"/><rect x="128" y="30" width="14" height="28" rx="2" fill="#9aa49d"/><rect x="88" y="104" width="26" height="42" rx="3" fill="#8a938c"/><circle cx="108" cy="126" r="2.2" fill="#f2c230"/><rect x="58" y="88" width="22" height="22" rx="3" fill="#cfe6f7"/><rect x="124" y="88" width="22" height="22" rx="3" fill="#cfe6f7"/><g transform="translate(156 112)"><path d="M8 0h7l8 32H0z" fill="#ec7a2b"/><path d="M5 11h13l2 6H3z" fill="#fff"/><rect x="-4" y="31" width="31" height="5" rx="1.5" fill="#d4661d"/></g><rect x="40" y="62" width="120" height="7" rx="2" fill="#f2c230"/><path d="M52 62h10l-5 7h-10zM82 62h10l-5 7H77zM112 62h10l-5 7h-10zM142 62h10l-5 7h-10z" fill="#262626"/></svg><span class="wipbadge">🚧 Work in progress</span></div>
       <div class="tile-body"><div><h2>House 2</h2><div class="sub">Work in progress – coming soon</div></div><span class="go">›</span></div>
     </button>
     <div class="minis">
@@ -359,7 +353,7 @@
     <div class="sec">
       <h2>➕ Create mode</h2>
       <p>Add a plant yourself: choose a room, take or pick a photo, circle the plant and fill in the details.</p>
-      <button class="btn small" data-nav="create">Add a plant</button>
+      <button class="btn small" data-nav="create" onclick="editId=null">Add a plant</button>
     </div>
 
     <div class="sec">
@@ -391,7 +385,8 @@
     </div>
 
     <div class="sec">
-      <h2>🪴 Plants you added</h2>
+      <h2>🪴 Plants</h2>
+      <p>Tap ✏️ to change a plant's name, room, photo, circle, water or tips. Changes are saved on this phone.</p>
       <ul class="mine" id="mine"></ul>
     </div>
 
@@ -400,7 +395,7 @@
       <p>Clears all the ticks so the next visit starts fresh.</p>
       <button class="btn small ghost" id="reset">Start a new watering round</button>
     </div>
-    <div class="foot">v3.8 · 2026-12-18</div>
+    <div class="foot">v3.9 · 2026-12-18</div>
   </main>
 </section>
 
@@ -453,6 +448,10 @@
       <div class="row2">
         <button class="btn ghost" data-nav="settings">Cancel</button>
         <button class="btn" id="c-save">Save plant</button>
+      </div>
+      <div class="row2" id="c-editbtns" style="margin-top:10px">
+        <button class="btn small ghost hidden" id="c-revert">↺ Back to original</button>
+        <button class="btn small ghost" id="c-delete" style="color:var(--danger);border-color:#e7c9c2">🗑 Remove plant</button>
       </div>
     </div>
   </main>
@@ -550,17 +549,28 @@ const BASE_PLANTS = [
 ];
 /* ===== end of built-in plants ===== */
 
-const VERSION = "v3.8";
+const VERSION = "v3.9";
 const KEY = "plant-watering-v1";        // watering ticks
 const CKEY = "plant-watering-custom";   // rooms / plants / photos added on this phone
 const RKEY = "plant-watering-records";  // Hall of Fame
 
 let state = loadJSON(KEY) || fresh();
-let custom = loadJSON(CKEY) || {rooms:[], plants:[], photos:{}};
+let custom = normCustom(loadJSON(CKEY));
 let records = loadJSON(RKEY) || [];   // Hall of Fame: {name, date, plants, ms}
 let ROOMS = [], PLANTS = [];
 rebuild();
 
+// custom = everything changed on this phone:
+//   rooms/plants = added ones, photos = their pictures,
+//   edits = local changes to built-in plants (by id), hidden = built-in plants removed on this phone
+function normCustom(c){
+  c = c || {};
+  return {rooms:c.rooms||[], plants:c.plants||[], photos:c.photos||{}, edits:c.edits||{}, hidden:c.hidden||[]};
+}
+function pruneRooms(){   // drop added rooms nothing uses any more
+  const used = new Set(custom.plants.map(p=>p.room).concat(Object.values(custom.edits).map(e=>e.room)));
+  custom.rooms = custom.rooms.filter(r=>used.has(r.id));
+}
 function loadJSON(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
 function fresh(){ return {started: Date.now(), watered:{}, room:null}; }
 function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
@@ -570,9 +580,11 @@ function saveCustom(){
 }
 function rebuild(){
   ROOMS = BASE_ROOMS.concat(custom.rooms);
-  PLANTS = BASE_PLANTS.concat(custom.plants).filter(p=>ROOMS.some(r=>r.id===p.room));
+  const base = BASE_PLANTS.filter(p=>!custom.hidden.includes(p.id))
+                          .map(p=>Object.assign({}, p, custom.edits[p.id]||{}, {base:true}));
+  PLANTS = base.concat(custom.plants).filter(p=>ROOMS.some(r=>r.id===p.room));
   // drop photos no plant uses any more
-  const used = new Set(custom.plants.map(p=>p.img));
+  const used = new Set(custom.plants.map(p=>p.img).concat(Object.values(custom.edits).map(e=>e.img)));
   Object.keys(custom.photos).forEach(k=>{ if(!used.has(k)) delete custom.photos[k]; });
 }
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -637,7 +649,7 @@ function route(){
   if(view==="settings") renderSettings();
   if(view==="fame") renderFame();
   if(view!=="house1") document.getElementById("party").classList.add("hidden");
-  if(view==="create") openCreate();
+  if(view==="create") openCreate(); else editId = null;
   window.scrollTo({top:0});
 }
 const go = v => { if(location.hash==="#"+v) route(); else location.hash = v; };
@@ -647,9 +659,6 @@ document.getElementById("gear").addEventListener("click", ()=>go("settings"));
 
 /* =================== home =================== */
 function renderHome(){
-  const keys = [], pics = [];
-  PLANTS.forEach(p=>{ if(!keys.includes(photoKey(p))){ keys.push(photoKey(p)); pics.push(photoSrc(p)); } });
-  document.getElementById("collage").innerHTML = pics.slice(0,8).map(s=>'<img src="'+s+'" alt="" loading="lazy">').join("");
   const done = PLANTS.filter(p=>state.watered[p.id]).length;
   document.getElementById("h1-sub").textContent = PLANTS.length+" plants · "+ROOMS.length+" rooms";
   const best = records.slice().sort((a,b)=>a.ms-b.ms)[0];
@@ -891,22 +900,25 @@ function showMsg(id, text, err){
 }
 function renderSettings(){
   document.getElementById("ai-prompt").value = aiPrompt();
-  const list = custom.plants.filter(p=>ROOMS.some(r=>r.id===p.room));
-  document.getElementById("mine").innerHTML = list.length ? list.map(p=>{
-    const r = ROOMS.find(r=>r.id===p.room);
-    return '<li><div class="t" style="'+thumbStyle(p)+'"></div><div class="i"><b>'+esc(p.name)+'</b><span>'+esc(r.emoji+' '+r.name)+' · '+p.drops+' 💧</span></div>'+
-           '<button class="del" data-del="'+esc(p.id)+'">Delete</button></li>';
-  }).join("") : '<li style="color:var(--muted);font-size:14px">None yet. The '+BASE_PLANTS.length+' plants of House 1 are built in.</li>';
+  const tag = p => !p.base ? '<i class="tag add">added</i>' : custom.edits[p.id] ? '<i class="tag">edited</i>' : '';
+  let html = ROOMS.map(r=>{
+    const ps = PLANTS.filter(p=>p.room===r.id);
+    if(!ps.length) return '';
+    return '<li class="rh">'+esc(r.emoji+' '+r.name)+'</li>'+ps.map(p=>
+      '<li><div class="t" style="'+thumbStyle(p)+'"></div><div class="i"><b>'+esc(p.name)+'</b><span>'+p.drops+' 💧 '+tag(p)+'</span></div>'+
+      '<button class="edit" data-edit="'+esc(p.id)+'">✏️ Edit</button></li>').join("");
+  }).join("");
+  const hidden = BASE_PLANTS.filter(p=>custom.hidden.includes(p.id));
+  if(hidden.length) html += '<li class="rh">🙈 Removed on this phone</li>'+hidden.map(p=>
+    '<li class="off"><div class="t" style="'+thumbStyle(p)+'"></div><div class="i"><b>'+esc(p.name)+'</b><span>built-in</span></div>'+
+    '<button class="edit" data-restore="'+esc(p.id)+'">↺ Restore</button></li>').join("");
+  document.getElementById("mine").innerHTML = html;
 }
 document.getElementById("mine").addEventListener("click", e=>{
-  const b = e.target.closest("[data-del]"); if(!b) return;
-  const p = custom.plants.find(p=>p.id===b.dataset.del);
-  if(!p || !confirm('Delete "'+p.name+'"?')) return;
-  custom.plants = custom.plants.filter(q=>q!==p);
-  // remove rooms that became empty
-  custom.rooms = custom.rooms.filter(r=>custom.plants.some(q=>q.room===r.id));
-  delete state.watered[p.id]; save();
-  rebuild(); saveCustom(); renderSettings();
+  const ed = e.target.closest("[data-edit]");
+  if(ed){ editId = ed.dataset.edit; go("create"); return; }
+  const rs = e.target.closest("[data-restore]");
+  if(rs){ custom.hidden = custom.hidden.filter(id=>id!==rs.dataset.restore); rebuild(); saveCustom(); renderSettings(); }
 });
 document.getElementById("reset").addEventListener("click", ()=>{
   if(confirm("Start a new watering round? All ticks will be cleared.")){
@@ -923,7 +935,7 @@ document.getElementById("export").addEventListener("click", ()=>{
   a.download = "plant-watering-backup-"+new Date().toISOString().slice(0,10)+".json";
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
-  showMsg("bk-msg", "Backup saved ("+Math.round(blob.size/1024)+" KB) – "+custom.plants.length+" added plants and the watering ticks.");
+  showMsg("bk-msg", "Backup saved ("+Math.round(blob.size/1024)+" KB) – "+custom.plants.length+" added plants, "+Object.keys(custom.edits).length+" edited, plus ticks and records.");
 });
 document.getElementById("import").addEventListener("click", ()=>document.getElementById("import-file").click());
 document.getElementById("import-file").addEventListener("change", async e=>{
@@ -932,8 +944,8 @@ document.getElementById("import-file").addEventListener("change", async e=>{
   try{
     const d = JSON.parse(await f.text());
     if(d.format!=="plant-watering-backup-1" || !d.custom || !Array.isArray(d.custom.plants)) throw new Error("This is not a backup file from this app.");
-    if(!confirm("Replace the added plants and watering ticks on this phone with this backup ("+d.custom.plants.length+" added plants)?")) return;
-    custom = {rooms:d.custom.rooms||[], plants:d.custom.plants, photos:d.custom.photos||{}};
+    if(!confirm("Replace the plant changes and watering ticks on this phone with this backup ("+d.custom.plants.length+" added, "+Object.keys(d.custom.edits||{}).length+" edited plants)?")) return;
+    custom = normCustom(d.custom);
     if(d.progress && d.progress.watered) state = d.progress;
     if(Array.isArray(d.records)){   // merge Hall of Fame records
       d.records.forEach(r=>{ if(r && r.name && r.ms>0 && !records.some(x=>x.date===r.date && x.name===r.name)) records.push(r); });
@@ -1045,9 +1057,9 @@ document.getElementById("ai-file").addEventListener("change", async e=>{
         ...(p.warning ? {warn:String(p.warning).slice(0,240)} : {})});
       added++;
     }
-    custom.rooms = custom.rooms.filter(r=>custom.plants.some(q=>q.room===r.id));
+    pruneRooms();
     rebuild();
-    if(!saveCustom()){ custom = loadJSON(CKEY) || {rooms:[], plants:[], photos:{}}; rebuild(); return; }
+    if(!saveCustom()){ custom = normCustom(loadJSON(CKEY)); rebuild(); return; }
     renderSettings();
     showMsg("ai-msg", "Added "+added+" plant"+(added===1?"":"s")+" ✓"+(missing.length ? " – skipped "+missing.length+" because their photo wasn't uploaded: "+missing.join(", ") : "")+
             ". Open House 1 to check the circles; delete and re-add any that are off.", !added);
@@ -1056,11 +1068,26 @@ document.getElementById("ai-file").addEventListener("change", async e=>{
 
 /* =================== create mode =================== */
 const draft = {};
+let editId = null;   // set when editing an existing plant
 function openCreate(){
-  Object.assign(draft, {room: ROOMS.some(r=>r.id===current) ? current : ROOMS[0].id, photo:null, x:50, y:50, r:35, drops:2});
+  const ep = editId && PLANTS.find(p=>p.id===editId);
+  if(editId && !ep) editId = null;
+  document.getElementById("title").textContent = ep ? "✏️ Edit plant" : "➕ Add a plant";
+  document.getElementById("c-save").textContent = ep ? "Save changes" : "Save plant";
+  document.getElementById("c-editbtns").classList.toggle("hidden", !ep);
+  document.getElementById("c-revert").classList.toggle("hidden", !(ep && ep.base && custom.edits[ep.id]));
+  Object.assign(draft, ep
+    ? {room:ep.room, photo:{...(ep.img ? {img:ep.img} : {photo:ep.photo}), src:photoSrc(ep), a:photoAspect(ep)}, x:ep.x, y:ep.y, r:ep.r, drops:ep.drops}
+    : {room: ROOMS.some(r=>r.id===current) ? current : ROOMS[0].id, photo:null, x:50, y:50, r:35, drops:2});
   ["c-name","c-where","c-note","c-warn","c-rname"].forEach(id=>document.getElementById(id).value="");
+  if(ep){
+    document.getElementById("c-name").value = ep.name||"";
+    document.getElementById("c-where").value = ep.where||"";
+    document.getElementById("c-note").value = ep.note||"";
+    document.getElementById("c-warn").value = ep.warn||"";
+  }
   document.getElementById("c-msg").classList.add("hidden");
-  document.getElementById("c-r").value = 35;
+  document.getElementById("c-r").value = draft.r;
   const sel = document.getElementById("c-room");
   sel.innerHTML = ROOMS.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.emoji+' '+r.name)+'</option>').join("") +
                   '<option value="__new">➕ New room…</option>';
@@ -1075,7 +1102,7 @@ function roomPhotos(){
     const k = photoKey(p); if(seen.has(k)) return; seen.add(k);
     out.push(p.img ? {img:p.img, src:photoSrc(p), a:photoAspect(p)} : {photo:p.photo, src:photoSrc(p), a:photoAspect(p)});
   });
-  if(draft.photo && draft.photo.data && !out.some(o=>o.src===draft.photo.src)) out.unshift(draft.photo);
+  if(draft.photo && !out.some(o=>o.src===draft.photo.src)) out.unshift(draft.photo);
   return out;
 }
 function renderPics(){
@@ -1109,7 +1136,6 @@ document.getElementById("c-room").addEventListener("change", e=>{
   const isNew = e.target.value==="__new";
   document.getElementById("c-newroom").classList.toggle("hidden", !isNew);
   draft.room = isNew ? "__new" : e.target.value;
-  if(draft.photo && !draft.photo.data) draft.photo = null;   // built-in photos belong to their room
   renderPics(); renderPlacer();
   if(isNew) document.getElementById("c-rname").focus();
 });
@@ -1144,18 +1170,38 @@ document.getElementById("c-save").addEventListener("click", ()=>{
   }
   if(!draft.photo) return err("Please add or choose a photo.");
   if(!name) return err("Please enter the plant's name.");
-  const p = {id:uid("c-"), room, name:name.slice(0,60), x:draft.x, y:draft.y, r:draft.r, drops:draft.drops,
+  const ep = editId && PLANTS.find(q=>q.id===editId);
+  const p = {id: ep ? ep.id : uid("c-"), room, name:name.slice(0,60), x:draft.x, y:draft.y, r:draft.r, drops:draft.drops,
              where:document.getElementById("c-where").value.trim().slice(0,120),
-             note:document.getElementById("c-note").value.trim().slice(0,240)};
-  const warn = document.getElementById("c-warn").value.trim(); if(warn) p.warn = warn.slice(0,240);
-  if(draft.photo.photo) p.photo = draft.photo.photo;
+             note:document.getElementById("c-note").value.trim().slice(0,240),
+             warn:document.getElementById("c-warn").value.trim().slice(0,240)};
+  if(draft.photo.photo){ p.photo = draft.photo.photo; p.img = null; }
   else if(draft.photo.img) p.img = draft.photo.img;
   else { const pid = uid("ph-"); custom.photos[pid] = {src:draft.photo.src, a:draft.photo.a}; p.img = pid; }
-  custom.plants.push(p);
+  if(ep && ep.base){ const {id, ...fields} = p; custom.edits[id] = fields; }          // local change to a built-in plant
+  else if(ep){ custom.plants = custom.plants.map(q=>q.id===p.id ? p : q); }          // added plant: replace it
+  else custom.plants.push(p);
+  pruneRooms();
   rebuild();
-  if(!saveCustom()){ custom = loadJSON(CKEY) || {rooms:[], plants:[], photos:{}}; rebuild(); return; }
+  if(!saveCustom()){ custom = normCustom(loadJSON(CKEY)); rebuild(); return; }
   current = room; state.room = room; save();
-  focusId = p.id; go("house1");
+  editId = null; focusId = p.id; go("house1");
+});
+document.getElementById("c-delete").addEventListener("click", ()=>{
+  const ep = PLANTS.find(q=>q.id===editId); if(!ep) return;
+  if(!confirm('Remove "'+ep.name+'"'+(ep.base ? ' on this phone? You can restore it later in Settings.' : '? This cannot be undone.'))) return;
+  if(ep.base){ custom.hidden.push(ep.id); delete custom.edits[ep.id]; }
+  else custom.plants = custom.plants.filter(q=>q.id!==ep.id);
+  delete state.watered[ep.id]; save();
+  pruneRooms(); rebuild(); saveCustom();
+  editId = null; go("settings");
+});
+document.getElementById("c-revert").addEventListener("click", ()=>{
+  const ep = PLANTS.find(q=>q.id===editId); if(!ep || !ep.base) return;
+  if(!confirm('Undo all your changes to "'+ep.name+'"?')) return;
+  delete custom.edits[ep.id];
+  pruneRooms(); rebuild(); saveCustom();
+  editId = null; go("settings");
 });
 
 /* =================== celebration: popup + confetti + fanfare =================== */
