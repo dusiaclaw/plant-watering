@@ -19,10 +19,10 @@
   html,body{margin:0}
   body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
        background:var(--bg);color:var(--ink);padding-bottom:calc(40px + env(safe-area-inset-bottom))}
-  header{background:var(--green);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 18px}
+  header{background:var(--green);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 14px}
   header h1{margin:0;font-size:22px;letter-spacing:.2px}
   header p{margin:4px 0 0;opacity:.85;font-size:14px}
-  .progress{margin-top:14px;background:rgba(255,255,255,.22);border-radius:99px;height:12px;overflow:hidden}
+  .progress{margin-top:10px;background:rgba(255,255,255,.22);border-radius:99px;height:12px;overflow:hidden}
   .progress i{display:block;height:100%;width:0;background:#bfe6cc;border-radius:99px;transition:width .4s}
   .progress-label{display:flex;justify-content:space-between;font-size:13px;margin-top:6px;opacity:.95}
 
@@ -35,7 +35,7 @@
   nav button.complete:not(.on){background:var(--done);border-color:#bcd9c5}
 
   main{padding:12px;max-width:640px;margin:0 auto}
-  .legend{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+  .legend{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:10px}
   .legend summary{font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
   .legend summary::after{content:"▾";color:var(--muted)}
   .legend[open] summary::after{content:"▴"}
@@ -60,36 +60,53 @@
          padding:4px 9px;border-radius:99px}
   .shared{position:absolute;right:10px;top:10px;background:var(--water);color:#fff;font-size:12px;
           padding:4px 9px;border-radius:99px}
-  .body{padding:14px 16px 16px}
+  .body{padding:12px 14px 14px}
   .body h3{margin:0;font-size:19px}
-  .where{color:var(--muted);font-size:14px;margin:2px 0 10px}
-  .amount{display:flex;align-items:center;gap:12px;background:var(--water-soft);border-radius:12px;padding:10px 12px}
+  .where{color:var(--muted);font-size:14px;margin:1px 0 8px}
+  .amount{display:flex;align-items:center;gap:12px;background:var(--water-soft);border-radius:12px;padding:7px 12px}
   .amount b{display:block;font-size:15px}
   .amount small{color:#3d5a72;font-size:13px}
   .drops{display:inline-flex;gap:3px;flex-shrink:0}
   .drops svg{width:20px;height:24px}
-  .note{font-size:14.5px;margin:10px 0 0}
-  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;border:0;border-radius:12px;
-       padding:15px;font:inherit;font-weight:600;font-size:17px;background:var(--green);color:#fff}
+  .note{font-size:14px;margin:8px 0 0;line-height:1.35}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;border:0;border-radius:12px;
+       padding:14px;font:inherit;font-weight:600;font-size:17px;background:var(--green);color:#fff}
   .btn:active{transform:scale(.98)}
 
-  .plant.done{background:var(--done);border-color:#c9e2d1}
-  .plant.done .photo,.plant.done .amount,.plant.done .note{display:none}
-  .plant.done .body{display:flex;align-items:center;gap:12px;padding:12px 14px}
-  .plant.done .body h3{font-size:16px}
-  .plant.done .where{margin:0}
-  .plant.done .info{flex:1;min-width:0}
-  .thumb{display:none;width:52px;height:52px;border-radius:10px;flex-shrink:0;background-repeat:no-repeat}
-  .plant.done .thumb{display:block}
-  .plant.done .btn{width:auto;margin:0;padding:9px 12px;font-size:14px;background:transparent;color:var(--green);border:1px solid #bcd9c5}
+  /* one plant at a time */
+  .strip{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+  .strip::-webkit-scrollbar{display:none}
+  .strip button{position:relative;flex:0 0 auto;width:40px;height:40px;border-radius:10px;border:2px solid transparent;
+        padding:0;background-color:#ccc;background-repeat:no-repeat;opacity:.75}
+  .strip button.on{border-color:var(--water);opacity:1;transform:scale(1.08)}
+  .strip button.w::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+        background:rgba(47,93,70,.72);color:#fff;font-weight:700;border-radius:8px}
+  .strip button.fin{background:var(--done);font-size:18px;opacity:1}
+  .stage{position:relative;perspective:1200px;--fh:clamp(200px, calc(100vh - 530px), 520px)}
+  @supports (height:100svh){ .stage{--fh:clamp(200px, calc(100svh - 530px), 520px)} }
+  .arrow{position:absolute;z-index:3;top:calc(var(--fh) / 2 - 22px);width:44px;height:44px;border-radius:50%;border:0;
+         background:rgba(255,255,255,.88);color:var(--green);font-size:26px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .arrow.l{left:6px} .arrow.r{right:6px}
+  .arrow:disabled{display:none}
+  .finish ~ .arrow, .stage.fin .arrow{top:20px}
+  .guide-btn{float:right;margin-top:2px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;
+         border-radius:99px;padding:5px 11px;font:inherit;font-size:13px}
+  .stage .plant{margin:0;transform-origin:center;backface-visibility:hidden}
+  .photo{display:flex;justify-content:center;background:#1d241f}
+  .frame{position:relative;height:var(--fh);max-width:100%}
+  .frame img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
+  .stamp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+         background:rgba(47,93,70,.55);color:#fff;font-weight:700;font-size:20px;text-align:center}
+  .stamp span{font-size:56px;line-height:1}
+  .stamp small{font-weight:400;font-size:14px;margin-top:4px}
+  .plant.done{border-color:#c9e2d1}
+  .plant.done .btn{background:transparent;color:var(--green);border:1px solid #bcd9c5;padding:12px;font-size:15px}
 
-  .room-done{text-align:center;background:var(--done);border:1px solid #c9e2d1;border-radius:16px;padding:16px;margin-bottom:16px}
-  .room-done b{display:block;font-size:17px}
-  .room-done button{margin-top:10px;border:0;background:var(--green);color:#fff;border-radius:10px;padding:10px 16px;font:inherit}
-
-  .all-done{text-align:center;padding:26px 16px;background:var(--card);border:2px solid var(--green-2);border-radius:18px;margin-bottom:16px}
-  .all-done .big{font-size:46px}
-  .all-done h2{margin:6px 0 4px}
+  .finish{text-align:center;padding:34px 18px;background:var(--done);border:1px solid #c9e2d1;border-radius:16px}
+  .finish .big{font-size:54px;line-height:1.1}
+  .finish h2{margin:8px 0 4px}
+  .finish p{margin:0 0 6px;color:var(--muted)}
+  .finish .btn{max-width:320px;margin:16px auto 0}
 
   footer{max-width:640px;margin:10px auto 0;padding:0 16px;color:var(--muted);font-size:13px;text-align:center}
   footer button{margin-top:10px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:10px 14px;font:inherit;font-size:14px}
@@ -99,7 +116,7 @@
 <body>
 
 <header>
-  <h1>🪴 Plant watering</h1>
+  <h1><button class="guide-btn" id="guide">💧 Water guide</button>🪴 Plant watering</h1>
   <p id="round-info">Thank you for looking after our plants!</p>
   <div class="progress"><i id="bar"></i></div>
   <div class="progress-label"><span id="count">0 of 0 watered</span><span id="left"></span></div>
@@ -108,23 +125,21 @@
 <nav id="tabs"></nav>
 
 <main>
-  <details class="legend" id="legend">
+  <details class="legend hidden" id="legend" open>
     <summary>💧 How much water?</summary>
     <ul id="legend-list"></ul>
     <p class="tip">Not sure? Push a finger 2–3 cm into the soil. If it still feels damp, give less. Too little is always safer than too much.</p>
   </details>
-  <div id="all-done" class="all-done hidden">
-    <div class="big">🎉</div>
-    <h2>All plants watered!</h2>
-    <div>Thank you so much 💚</div>
-  </div>
-  <div id="room"></div>
+  <div class="strip" id="strip"></div>
+  <div class="stage"><div id="card"></div>
+    <button class="arrow l" id="prev" aria-label="Previous plant">‹</button>
+    <button class="arrow r" id="next" aria-label="Next plant">›</button></div>
 </main>
 
 <footer>
-  <div>Tap <b>Watered</b> after each plant. Your ticks are saved on this phone.</div>
+  <div>Tap <b>Watered</b> and the next plant appears. Swipe or use the ‹ › arrows to look around. Your ticks are saved on this phone.</div>
   <button id="reset">Start a new watering round</button>
-  <div style="margin-top:12px">v1 · 2026-12-18</div>
+  <div style="margin-top:12px">v2.1 · 2026-12-18</div>
 </footer>
 
 <script>
@@ -241,79 +256,131 @@ function thumbStyle(p){
 function photoCount(photo){ return PLANTS.filter(p=>p.photo===photo).length; }
 function photoIndex(p){ return PLANTS.filter(q=>q.photo===p.photo).indexOf(p)+1; }
 
-function render(){
+const roomPlants = id => PLANTS.filter(p=>p.room===id);
+const firstOpen = id => { const ps = roomPlants(id), i = ps.findIndex(p=>!state.watered[p.id]); return i<0 ? ps.length : i; };
+let pos = firstOpen(current);   // index in the room; ps.length = the "room finished" card
+let busy = false;
+
+function renderTop(){
   const total = PLANTS.length;
   const done = PLANTS.filter(p=>state.watered[p.id]).length;
   document.getElementById("bar").style.width = (100*done/total)+"%";
   document.getElementById("count").textContent = done+" of "+total+" watered";
   document.getElementById("left").textContent = done===total ? "All done ✓" : (total-done)+" to go";
   document.getElementById("round-info").textContent = "Round started "+fmtTime(state.started);
-  document.getElementById("all-done").classList.toggle("hidden", done!==total);
-
-  // tabs
   document.getElementById("tabs").innerHTML = ROOMS.map(r=>{
-    const ps = PLANTS.filter(p=>p.room===r.id);
+    const ps = roomPlants(r.id);
     const d = ps.filter(p=>state.watered[p.id]).length;
     const complete = d===ps.length;
     return '<button data-room="'+r.id+'" class="'+(r.id===current?'on ':'')+(complete?'complete':'')+'">'+
            r.emoji+' '+r.name+'<span class="n">'+(complete?'✓':d+'/'+ps.length)+'</span></button>';
   }).join("");
+  const ps = roomPlants(current);
+  document.getElementById("strip").innerHTML = ps.map((p,i)=>
+    '<button data-go="'+i+'" class="'+(i===pos?'on ':'')+(state.watered[p.id]?'w':'')+'" style="'+thumbStyle(p)+'" aria-label="'+p.name+'"></button>'
+  ).join("") + (ps.every(p=>state.watered[p.id]) ? '<button data-go="'+ps.length+'" class="fin'+(pos===ps.length?' on':'')+'" aria-label="Room done">✓</button>' : '');
+  const on = document.querySelector("#strip .on");
+  if(on) on.scrollIntoView({block:"nearest", inline:"center"});
+  document.querySelector(".stage").classList.toggle("fin", pos>=ps.length);
+  document.getElementById("prev").disabled = pos===0;
+  document.getElementById("next").disabled = pos>=ps.length || (pos===ps.length-1 && !ps.every(p=>state.watered[p.id]));
+}
 
-  // room
-  const room = ROOMS.find(r=>r.id===current);
-  const ps = PLANTS.filter(p=>p.room===current);
-  const d = ps.filter(p=>state.watered[p.id]).length;
-  // unwatered first (keep original order), watered at the bottom
-  const order = ps.filter(p=>!state.watered[p.id]).concat(ps.filter(p=>state.watered[p.id]));
-  let html = '<div class="room-title"><h2>'+room.emoji+' '+room.name+'</h2><span>'+d+' of '+ps.length+' done</span></div>';
-  if(d===ps.length){
-    const next = ROOMS.find(r=>PLANTS.some(p=>p.room===r.id && !state.watered[p.id]));
-    html += '<div class="room-done"><b>✓ '+room.name+' is done!</b>'+
-            (next ? '<button data-goto="'+next.id+'">Next: '+next.emoji+' '+next.name+' →</button>' : '')+'</div>';
+function cardHTML(){
+  const ps = roomPlants(current);
+  if(pos>=ps.length){
+    const allDone = PLANTS.every(p=>state.watered[p.id]);
+    const room = ROOMS.find(r=>r.id===current);
+    const next = ROOMS.find(r=>roomPlants(r.id).some(p=>!state.watered[p.id]));
+    return allDone
+      ? '<div class="finish"><div class="big">🎉</div><h2>All plants watered!</h2><p>Every plant in every room is done.</p><p>Thank you so much 💚</p></div>'
+      : '<div class="finish"><div class="big">✅</div><h2>'+room.name+' is done!</h2><p>Great job – on to the next room.</p>'+
+        '<button class="btn" data-room="'+next.id+'">Next: '+next.emoji+' '+next.name+' →</button></div>';
   }
-  html += order.map(p=>{
-    const w = state.watered[p.id];
-    const n = photoCount(p.photo);
-    return '<article class="plant'+(w?' done':'')+'" id="p-'+p.id+'">'+
-      '<div class="photo"><img src="img/'+p.photo+'" alt="'+p.name+'" loading="lazy">'+
-        '<div class="ring" style="left:'+p.x+'%;top:'+p.y+'%;width:'+p.r+'%"></div>'+
-        (n>1 ? '<span class="badge">Plant '+photoIndex(p)+' of '+n+' in this photo</span><span class="shared">Look for the circle</span>' : '')+
-      '</div>'+
-      '<div class="body">'+
-        '<div class="thumb" style="'+thumbStyle(p)+'"></div>'+
-        '<div class="info"><h3>'+p.name+'</h3>'+
-        '<div class="where">'+(w ? '✓ Watered '+fmtTime(w) : '📍 '+p.where)+'</div></div>'+
-        '<div class="amount">'+dropsSVG(p.drops)+'<div><b>'+AMOUNTS[p.drops].label+'</b><small>'+AMOUNTS[p.drops].hint+'</small></div></div>'+
-        '<p class="note">'+p.note+'</p>'+
-        '<button class="btn" data-toggle="'+p.id+'">'+(w ? 'Undo' : '✓ Watered')+'</button>'+
-      '</div></article>';
-  }).join("");
-  document.getElementById("room").innerHTML = html;
+  const p = ps[pos], w = state.watered[p.id], n = photoCount(p.photo);
+  return '<article class="plant'+(w?' done':'')+'">'+
+    '<div class="photo"><div class="frame"><img src="img/'+p.photo+'" alt="'+p.name+'">'+
+      '<div class="ring" style="left:'+p.x+'%;top:'+p.y+'%;width:'+p.r+'%"></div>'+
+      (n>1 ? '<span class="badge">'+photoIndex(p)+' of '+n+' plants in this photo</span>' : '')+
+      (w ? '<div class="stamp"><span>✓</span>Watered<small>'+fmtTime(w)+'</small></div>' : '')+
+    '</div></div>'+
+    '<div class="body">'+
+      '<h3>'+p.name+'</h3>'+
+      '<div class="where">📍 '+p.where+'</div>'+
+      '<div class="amount">'+dropsSVG(p.drops)+'<div><b>'+AMOUNTS[p.drops].label+'</b><small>'+AMOUNTS[p.drops].hint+'</small></div></div>'+
+      '<p class="note">'+p.note+'</p>'+
+      '<button class="btn" data-toggle="'+p.id+'">'+(w ? '↺ Undo – not watered yet' : '✓ Watered')+'</button>'+
+    '</div></article>';
+}
+
+function render(){ renderTop(); document.getElementById("card").innerHTML = cardHTML(); }
+
+// flip the card over to a new position (dir 1 = forward, -1 = back)
+function flipTo(newPos, dir){
+  if(busy) return;
+  const card = document.getElementById("card");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  pos = newPos;
+  if(reduce || !card.animate){ render(); return; }
+  busy = true;
+  card.animate([{transform:"rotateY(0)"},{transform:"rotateY("+(-90*dir)+"deg)"}],
+               {duration:170, easing:"ease-in", fill:"forwards"}).onfinish = ()=>{
+    render();
+    const nav = document.querySelector("nav"), strip = document.getElementById("strip");
+    if(strip.getBoundingClientRect().top < nav.offsetHeight)
+      window.scrollTo({top: strip.getBoundingClientRect().top + scrollY - nav.offsetHeight - 6});
+    card.animate([{transform:"rotateY("+(90*dir)+"deg)"},{transform:"rotateY(0)"}],
+                 {duration:230, easing:"ease-out", fill:"forwards"}).onfinish = ()=>{ busy=false; };
+  };
+}
+
+function nextOpen(){
+  const ps = roomPlants(current);
+  for(let k=1;k<=ps.length;k++){ const i=(pos+k)%ps.length; if(!state.watered[ps[i].id]) return i; }
+  return ps.length;
 }
 
 document.addEventListener("click", e=>{
-  const t = e.target.closest("[data-room],[data-toggle],[data-goto]");
-  if(!t) return;
-  if(t.dataset.room || t.dataset.goto){
-    current = t.dataset.room || t.dataset.goto;
-    state.room = current; save(); render();
-    window.scrollTo({top: document.querySelector("nav").offsetTop, behavior:"smooth"});
+  const t = e.target.closest("[data-room],[data-toggle],[data-go],#prev,#next");
+  if(!t || t.disabled || busy) return;   // ignore taps while the card is flipping
+  if(t.dataset.room){
+    if(t.dataset.room===current) return;
+    current = t.dataset.room; state.room = current; save();
+    const np = firstOpen(current);
+    pos = -1; renderTop();
+    flipTo(np, 1);
     return;
   }
+  if(t.dataset.go!==undefined){ const g=+t.dataset.go; if(g!==pos) flipTo(g, g>pos?1:-1); return; }
+  if(t.id==="prev"){ flipTo(pos-1, -1); return; }
+  if(t.id==="next"){ flipTo(pos+1, 1); return; }
   const id = t.dataset.toggle;
-  if(state.watered[id]) delete state.watered[id]; else state.watered[id] = Date.now();
-  save(); render();
-  if(state.watered[id]){
-    if(navigator.vibrate) navigator.vibrate(30);
-    // glide to the next plant still to water (or the "room done" box)
-    const next = document.querySelector("#room .plant:not(.done)") || document.querySelector("#room .room-done");
-    if(next) next.scrollIntoView({behavior:"smooth", block:"start"});
-  }
+  if(state.watered[id]){ delete state.watered[id]; save(); render(); return; }
+  state.watered[id] = Date.now(); save();
+  if(navigator.vibrate) navigator.vibrate(30);
+  renderTop();
+  flipTo(nextOpen(), 1);
 });
+
+// swipe left/right on the card
+let sx=null, sy=null;
+const stage = document.querySelector(".stage");
+stage.addEventListener("touchstart", e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; }, {passive:true});
+stage.addEventListener("touchend", e=>{
+  if(sx===null) return;
+  const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; sx=null;
+  if(Math.abs(dx)<60 || Math.abs(dx)<Math.abs(dy)*1.5) return;
+  const b = document.getElementById(dx<0 ? "next" : "prev");
+  if(!b.disabled) b.click();
+});
+
+const legend = document.getElementById("legend");
+document.getElementById("guide").addEventListener("click", ()=>{ legend.classList.toggle("hidden"); legend.open = true; });
+legend.querySelector("summary").addEventListener("click", e=>{ e.preventDefault(); legend.classList.add("hidden"); });
 
 document.getElementById("reset").addEventListener("click", ()=>{
   if(confirm("Start a new watering round? All ticks will be cleared.")){
-    state = fresh(); current = ROOMS[0].id; save(); render(); window.scrollTo({top:0});
+    state = fresh(); current = ROOMS[0].id; pos = 0; save(); render(); window.scrollTo({top:0});
   }
 });
 
