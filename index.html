@@ -192,6 +192,24 @@
   .party-box .ptime{margin:12px 0 8px;font-size:15px;color:var(--ink)}
   .party-box .ptime b{display:block;font-size:30px;color:var(--water);letter-spacing:.5px}
   .party-box .joke{font-size:15.5px;color:var(--ink);font-style:italic;line-height:1.4;margin-bottom:2px}
+  .saverec{margin:14px 0 4px;padding:12px;border-radius:14px;background:#fff6d8;border:1px solid #f0d98a}
+  .saverec label{display:block;font-weight:600;font-size:14px;margin-bottom:6px;color:#6b4a00}
+  .saverec input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #e5cf86;border-radius:10px;text-align:center}
+  .saverec .btn{margin-top:8px;background:#c9971a}
+  .saverec .done{font-weight:600;color:#6b4a00}
+  .saverec .done a{display:block;margin-top:6px;color:var(--green);font-weight:600}
+  .fame{list-style:none;margin:0;padding:0}
+  .fame li{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);
+           border-radius:14px;margin-bottom:8px}
+  .fame li.top{background:#fff8e1;border-color:#f0d98a}
+  .fame .rank{width:34px;text-align:center;font-size:24px;font-weight:700;color:var(--muted);flex-shrink:0}
+  .fame .who{flex:1;min-width:0}
+  .fame .who b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fame .who span{font-size:13px;color:var(--muted)}
+  .fame .tm{text-align:right;font-weight:700;color:var(--water);font-size:16px;white-space:nowrap}
+  .fame .x{border:0;background:none;color:#b9b2a6;font-size:16px;padding:4px}
+  .tile.famet .tile-body{padding:16px}
+  .tile.famet .ic{font-size:30px}
   @keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
   @keyframes fadein{from{opacity:0}}
 </style>
@@ -239,9 +257,20 @@
       </svg>
       <div class="tile-body"><div><h2>House 2</h2><div class="sub">Work in progress – coming soon</div></div><span class="go">›</span></div>
     </button>
+    <button class="tile famet" data-nav="fame">
+      <div class="tile-body"><span class="ic">🏆</span><div><h2>Hall of Fame</h2><div class="sub" id="fame-sub"></div></div><span class="go">›</span></div>
+    </button>
     <button class="tile settings" data-nav="settings">
       <div class="tile-body"><span class="ic">⚙️</span><div><h2>Settings</h2><div class="sub">Add plants · Import from AI · Backups</div></div><span class="go">›</span></div>
     </button>
+  </main>
+</section>
+
+<!-- ===== Hall of Fame ===== -->
+<section id="v-fame" class="hidden">
+  <main>
+    <p class="hello">The fastest plant heroes. Save your time from the THANK YOU screen after the last plant.</p>
+    <ul class="fame" id="fame-list"></ul>
   </main>
 </section>
 
@@ -295,7 +324,7 @@
 
     <div class="sec">
       <h2>💾 Backup</h2>
-      <p>Save the plants you added (with their photos) and the watering ticks to a file. Import it on another phone – e.g. send it to your neighbour.</p>
+      <p>Save the plants you added (with their photos), the watering ticks and the Hall of Fame to a file. Import it on another phone – e.g. send it to your neighbour.</p>
       <div class="row2">
         <button class="btn small ghost" id="export">⬇️ Export backup</button>
         <button class="btn small ghost" id="import">⬆️ Import backup</button>
@@ -314,7 +343,7 @@
       <p>Clears all the ticks so the next visit starts fresh.</p>
       <button class="btn small ghost" id="reset">Start a new watering round</button>
     </div>
-    <div class="foot">v3.5 · 2026-12-18</div>
+    <div class="foot">v3.6 · 2026-12-18</div>
   </main>
 </section>
 
@@ -380,6 +409,14 @@
     <p>Every single plant is watered.</p>
     <div class="ptime" id="party-time"></div>
     <p class="joke" id="party-joke"></p>
+    <div class="saverec" id="saverec">
+      <div id="saverec-form">
+        <label for="rec-name">🏆 Save your time in the Hall of Fame</label>
+        <input type="text" id="rec-name" placeholder="Your name" maxlength="30" autocomplete="given-name">
+        <button class="btn small" id="rec-save">Save my time</button>
+      </div>
+      <div class="done hidden" id="saverec-done"></div>
+    </div>
     <button class="btn" id="party-close">Close</button>
   </div>
 </div>
@@ -456,12 +493,14 @@ const BASE_PLANTS = [
 ];
 /* ===== end of built-in plants ===== */
 
-const VERSION = "v3.5";
+const VERSION = "v3.6";
 const KEY = "plant-watering-v1";        // watering ticks
 const CKEY = "plant-watering-custom";   // rooms / plants / photos added on this phone
+const RKEY = "plant-watering-records";  // Hall of Fame
 
 let state = loadJSON(KEY) || fresh();
 let custom = loadJSON(CKEY) || {rooms:[], plants:[], photos:{}};
+let records = loadJSON(RKEY) || [];   // Hall of Fame: {name, date, plants, ms}
 let ROOMS = [], PLANTS = [];
 rebuild();
 
@@ -516,13 +555,13 @@ function photoCount(p){ return PLANTS.filter(q=>photoKey(q)===photoKey(p)).lengt
 function photoIndex(p){ return PLANTS.filter(q=>photoKey(q)===photoKey(p)).indexOf(p)+1; }
 
 /* =================== navigation =================== */
-const VIEWS = ["home","house1","house2","settings","create"];
+const VIEWS = ["home","house1","house2","settings","create","fame"];
 let view = "home", focusId = null;
 function route(){
   const h = location.hash.replace("#","") || "home";
   view = VIEWS.includes(h) ? h : "home";
   VIEWS.forEach(v=>document.getElementById("v-"+v).classList.toggle("hidden", v!==view));
-  const titles = {home:"🪴 Plant watering", house1:"🏡 House 1", house2:"🏠 House 2", settings:"⚙️ Settings", create:"➕ Add a plant"};
+  const titles = {home:"🪴 Plant watering", house1:"🏡 House 1", house2:"🏠 House 2", settings:"⚙️ Settings", create:"➕ Add a plant", fame:"🏆 Hall of Fame"};
   document.getElementById("title").textContent = titles[view];
   document.getElementById("back").classList.toggle("hidden", view==="home");
   document.getElementById("gear").classList.toggle("hidden", view==="settings" || view==="create");
@@ -538,6 +577,8 @@ function route(){
     render();
   }
   if(view==="settings") renderSettings();
+  if(view==="fame") renderFame();
+  if(view!=="house1") document.getElementById("party").classList.add("hidden");
   if(view==="create") openCreate();
   window.scrollTo({top:0});
 }
@@ -553,6 +594,10 @@ function renderHome(){
   document.getElementById("collage").innerHTML = pics.slice(0,8).map(s=>'<img src="'+s+'" alt="" loading="lazy">').join("");
   const done = PLANTS.filter(p=>state.watered[p.id]).length;
   document.getElementById("h1-sub").textContent = PLANTS.length+" plants · "+ROOMS.length+" rooms";
+  const best = records.slice().sort((a,b)=>a.ms-b.ms)[0];
+  document.getElementById("fame-sub").textContent = records.length
+    ? records.length+" record"+(records.length===1?"":"s")+" · best "+fmtDur(best.ms)+" by "+best.name
+    : "No records yet – be the first!";
   document.getElementById("h1-pill").textContent = done===PLANTS.length ? "✓ All watered" : done+" of "+PLANTS.length+" watered";
 }
 
@@ -671,7 +716,7 @@ document.addEventListener("click", e=>{
   if(t.id==="prev"){ flipTo(pos-1, -1); return; }
   if(t.id==="next"){ flipTo(pos+1, 1); return; }
   const id = t.dataset.toggle;
-  if(state.watered[id]){ delete state.watered[id]; delete state.timerEnd; save(); render(); return; }
+  if(state.watered[id]){ delete state.watered[id]; delete state.timerEnd; delete state.recordSaved; save(); render(); return; }
   state.watered[id] = Date.now();
   const allDone = PLANTS.every(p=>state.watered[p.id]);
   if(allDone) state.timerEnd = Date.now();   // ⏱ stops
@@ -708,6 +753,40 @@ const legend = document.getElementById("legend");
 document.getElementById("guide").addEventListener("click", ()=>{ legend.classList.toggle("hidden"); legend.open = true; });
 legend.querySelector("summary").addEventListener("click", e=>{ e.preventDefault(); legend.classList.add("hidden"); });
 
+/* =================== hall of fame =================== */
+function saveRecords(){ localStorage.setItem(RKEY, JSON.stringify(records)); }
+function renderFame(){
+  const list = records.slice().sort((a,b)=>a.ms-b.ms);
+  const medal = ["🥇","🥈","🥉"];
+  document.getElementById("fame-list").innerHTML = list.length ? list.map((r,i)=>
+    '<li class="'+(i<3?'top':'')+'"><div class="rank">'+(medal[i]||i+1)+'</div>'+
+    '<div class="who"><b>'+esc(r.name)+'</b><span>'+new Date(r.date).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})+
+    ' · '+r.plants+' plants</span></div><div class="tm">'+fmtDur(r.ms)+'</div>'+
+    '<button class="x" data-delrec="'+r.date+'" aria-label="Delete record">✕</button></li>').join("")
+    : '<li style="justify-content:center;color:var(--muted)">No records yet. Water all the plants and save your time! 🏁</li>';
+}
+document.getElementById("fame-list").addEventListener("click", e=>{
+  const b = e.target.closest("[data-delrec]"); if(!b) return;
+  const r = records.find(r=>String(r.date)===b.dataset.delrec);
+  if(r && confirm("Delete the record of "+r.name+" ("+fmtDur(r.ms)+")?")){ records = records.filter(x=>x!==r); saveRecords(); renderFame(); }
+});
+document.getElementById("rec-save").addEventListener("click", ()=>{
+  const inp = document.getElementById("rec-name"), name = inp.value.trim();
+  if(!name){ inp.focus(); inp.placeholder = "Please type your name 🙂"; return; }
+  if(!(state.timerStart && state.timerEnd)) return;
+  const rec = {name:name.slice(0,30), date:state.timerEnd, plants:PLANTS.length, ms:state.timerEnd-state.timerStart};
+  records = records.filter(r=>r.date!==rec.date).concat(rec);
+  saveRecords();
+  localStorage.setItem("plant-watering-name", rec.name);
+  state.recordSaved = true; save();
+  const rank = records.slice().sort((a,b)=>a.ms-b.ms).indexOf(rec)+1;
+  document.getElementById("saverec-form").classList.add("hidden");
+  const d = document.getElementById("saverec-done");
+  d.innerHTML = (rank===1 ? "🥇 New record! You're the fastest ever, "+esc(rec.name)+"!" : "Saved! You're #"+rank+" in the Hall of Fame.")+
+                '<a href="#fame">See the Hall of Fame →</a>';
+  d.classList.remove("hidden");
+});
+
 /* =================== settings =================== */
 function showMsg(id, text, err){
   const m = document.getElementById(id);
@@ -740,7 +819,7 @@ document.getElementById("reset").addEventListener("click", ()=>{
 
 /* ---- backup */
 document.getElementById("export").addEventListener("click", ()=>{
-  const data = {format:"plant-watering-backup-1", app:VERSION, exported:new Date().toISOString(), custom, progress:state};
+  const data = {format:"plant-watering-backup-1", app:VERSION, exported:new Date().toISOString(), custom, progress:state, records};
   const blob = new Blob([JSON.stringify(data)], {type:"application/json"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -759,6 +838,10 @@ document.getElementById("import-file").addEventListener("change", async e=>{
     if(!confirm("Replace the added plants and watering ticks on this phone with this backup ("+d.custom.plants.length+" added plants)?")) return;
     custom = {rooms:d.custom.rooms||[], plants:d.custom.plants, photos:d.custom.photos||{}};
     if(d.progress && d.progress.watered) state = d.progress;
+    if(Array.isArray(d.records)){   // merge Hall of Fame records
+      d.records.forEach(r=>{ if(r && r.name && r.ms>0 && !records.some(x=>x.date===r.date && x.name===r.name)) records.push(r); });
+      saveRecords();
+    }
     rebuild();
     if(!saveCustom()) return;
     save(); renderSettings();
@@ -1053,6 +1136,11 @@ function celebrate(soundPlayed){
     tm.innerHTML = "It took you<b>"+fmtDur(ms)+"</b>"+b.label;
     jk.textContent = b.lines[Math.floor(Math.random()*b.lines.length)];
   } else { tm.innerHTML = ""; jk.textContent = "You're a star – the plants (and we) are very grateful!"; }
+  const canSave = state.timerStart && state.timerEnd && !state.recordSaved;
+  document.getElementById("saverec").classList.toggle("hidden", !canSave);
+  document.getElementById("saverec-form").classList.remove("hidden");
+  document.getElementById("saverec-done").classList.add("hidden");
+  document.getElementById("rec-name").value = localStorage.getItem("plant-watering-name") || "";
   if(!soundPlayed) fanfare();
   setTimeout(()=>{ document.getElementById("party").classList.remove("hidden"); confetti(); }, 350);
   if(navigator.vibrate) navigator.vibrate([60,40,60,40,200]);
