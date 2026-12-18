@@ -232,6 +232,35 @@
   .fame .who span{font-size:13px;color:var(--muted)}
   .fame .tm{text-align:right;font-weight:700;color:var(--water);font-size:16px;white-space:nowrap}
   .fame .x{border:0;background:none;color:#b9b2a6;font-size:16px;padding:4px}
+  /* house view fits exactly one screen: the photo takes whatever height is left */
+  body.house{height:100vh;height:100svh;overflow:hidden;padding-bottom:0;display:flex;flex-direction:column}
+  body.house header{flex:none;padding-bottom:10px}
+  body.house #round-info{display:none}
+  body.house .progress{margin-top:8px;height:10px}
+  body.house .progress-label{margin-top:4px}
+  body.house #v-house1{flex:1;min-height:0;display:flex;flex-direction:column}
+  body.house nav{flex:none;position:static;padding:8px 12px}
+  body.house nav button{padding:7px 12px;font-size:14px}
+  body.house #v-house1 main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;position:relative;
+        padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  body.house .strip{flex:none;padding:2px 2px 8px}
+  body.house .strip button{width:36px;height:36px}
+  body.house .stage{flex:1;min-height:0}
+  body.house #card{height:100%}
+  body.house .plant{height:100%;display:flex;flex-direction:column}
+  body.house .photo{flex:1 1 0;min-height:120px;height:auto}
+  body.house .body{flex:0 1 auto;min-height:0;overflow-y:auto;padding:10px 12px 12px}
+  body.house .body h3{font-size:18px}
+  body.house .where{font-size:13px;margin:0 0 6px}
+  body.house .amount{padding:5px 10px}
+  body.house .amount b{display:inline}
+  body.house .amount small{font-size:13px}
+  body.house .note{font-size:13.5px;margin-top:6px;line-height:1.3}
+  body.house .warn{margin-top:6px;padding:7px 10px;font-size:13.5px;line-height:1.3}
+  body.house .btn{margin-top:10px;padding:12px}
+  body.house .finish{height:100%;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;padding:18px}
+  body.house .legend{position:absolute;z-index:8;left:12px;right:12px;top:8px;max-height:calc(100% - 16px);overflow-y:auto;
+        box-shadow:0 6px 24px rgba(0,0,0,.25)}
   /* home fits exactly one screen: no scrolling */
   body.home{height:100vh;height:100svh;overflow:hidden;padding-bottom:0;display:flex;flex-direction:column}
   body.home header{flex:none}
@@ -338,7 +367,6 @@
       <button class="arrow l" id="prev" aria-label="Previous plant">‹</button>
       <button class="arrow r" id="next" aria-label="Next plant">›</button></div>
   </main>
-  <div class="foot">Tap <b>Watered</b> and the next plant appears. Swipe or use the ‹ › arrows to look around. Your ticks are saved on this phone.</div>
 </section>
 
 <!-- ===== Settings ===== -->
@@ -399,7 +427,7 @@
       <p>Clears all the ticks so the next visit starts fresh.</p>
       <button class="btn small ghost" id="reset">Start a new watering round</button>
     </div>
-    <div class="foot">v3.16 · 2026-12-18</div>
+    <div class="foot">v3.17 · 2026-12-18</div>
   </main>
 </section>
 
@@ -487,9 +515,9 @@
    drops: 0 = no water, 1 = a little, 2 = medium, 3 = a lot                                                 */
 const AMOUNTS = [
   {label:"No water this time", hint:"Skip it"},
-  {label:"A little", hint:"about ½ glass · 100 ml"},
-  {label:"Medium", hint:"about 1 glass · 250 ml"},
-  {label:"A lot", hint:"about 2 glasses · 500 ml"},
+  {label:"A little", hint:"½ glass · 100 ml"},
+  {label:"Medium", hint:"1 glass · 250 ml"},
+  {label:"A lot", hint:"2 glasses · 500 ml"},
 ];
 
 // Wikipedia page for each built-in plant (plants added on the phone fall back to a Wikipedia search)
@@ -517,76 +545,75 @@ const BASE_ROOMS = [
 const BASE_PLANTS = [
   // ---- Living room
   {id:"date-palm", room:"living", name:"Palm tree", photo:"living-1.jpg", x:50, y:47, r:78,
-   where:"Corner next to the radiator, under the blue painting", drops:2,
-   note:"Pour around the trunk, onto the soil (not the leaves)."},
-  {id:"pineapple-1", room:"living", name:"Pineapple plant – front left", photo:"living-2.jpg", x:21, y:51, r:28,
-   where:"Window sill above the radiator, LEFT end, at the front (cream pot)", drops:1,
-   note:"Pour a little onto the soil only when it feels dry. Pineapples hate soggy soil."},
-  {id:"pineapple-2", room:"living", name:"Pineapple plant – back left", photo:"living-2.jpg", x:21, y:31, r:24,
-   where:"Window sill, LEFT end, BEHIND the front pineapple – easy to miss!", drops:1,
-   note:"Reach behind the first pineapple. A little water on the soil when it's dry."},
+   where:"Corner by the radiator, under the blue painting", drops:2,
+   note:"Pour onto the soil around the trunk."},
+  {id:"pineapple-1", room:"living", name:"Pineapple – front left", photo:"living-2.jpg", x:21, y:51, r:28,
+   where:"Window sill, LEFT end, front (cream pot)", drops:1,
+   note:"Only if the soil is dry – pineapples hate soggy soil."},
+  {id:"pineapple-2", room:"living", name:"Pineapple – back left", photo:"living-2.jpg", x:21, y:31, r:24,
+   where:"Window sill, LEFT end, BEHIND the front pineapple", drops:1,
+   note:"Easy to miss! Only if the soil is dry."},
   {id:"money-tree", room:"living", name:"Money tree", photo:"living-2.jpg", x:49, y:42, r:34,
-   where:"Window sill, MIDDLE – the tall one in the white pot", drops:2,
-   note:"Pour slowly all around the braided trunk."},
-  {id:"pineapple-3", room:"living", name:"Pineapple plant – right", photo:"living-2.jpg", x:80, y:39, r:24,
-   where:"Window sill, RIGHT end – behind the little Christmas tree", drops:1,
-   note:"Easy to miss! Reach behind the vase and the Christmas tree. A little water on the soil when it's dry."},
+   where:"Window sill, MIDDLE (white pot)", drops:2,
+   note:"Pour slowly around the braided trunk."},
+  {id:"pineapple-3", room:"living", name:"Pineapple – right", photo:"living-2.jpg", x:80, y:39, r:24,
+   where:"Window sill, RIGHT end, behind the Christmas tree", drops:1,
+   note:"Easy to miss! Only if the soil is dry."},
   {id:"xmas-tree", room:"living", name:"Little Christmas tree", photo:"living-2.jpg", x:76, y:69, r:38,
-   where:"Round side table next to the sofa, with the fairy lights", drops:2,
-   note:"Keep the soil slightly moist – it must not dry out. Mind the light cable."},
+   where:"Round side table by the sofa", drops:2,
+   note:"Keep the soil slightly moist. Mind the light cable."},
   {id:"zz-big", room:"living", name:"Zanzibar gem (ZZ) – big", photo:"living-3.jpg", x:52, y:56, r:82,
-   where:"On the floor next to the balcony door (black pot)", drops:1,
-   note:"Very low-maintenance. Only water if the soil is completely dry."},
+   where:"Floor by the balcony door (black pot)", drops:1,
+   note:"Only if the soil is completely dry."},
   {id:"peace-lily-big", room:"living", name:"Peace lily – big", photo:"living-4.jpg", x:46, y:56, r:72,
-   where:"On a stool between the TV and the bookshelf", drops:3,
-   note:"The thirstiest plant. If its leaves droop, it needs water – it perks up within a few hours."},
+   where:"Stool between the TV and the bookshelf", drops:3,
+   note:"The thirstiest one. Drooping leaves = needs water."},
   {id:"kalanchoe", room:"living", name:"Kalanchoe", photo:"living-5.jpg", x:39, y:46, r:54,
-   where:"On the white coffee table in front of the sofa", drops:1,
-   note:"A succulent – it stores water in its thick leaves. Just a little on the soil, and skip it if the soil is still damp."},
+   where:"White coffee table in front of the sofa", drops:1,
+   note:"A succulent – skip it if the soil is still damp."},
 
   // ---- Bedroom
   {id:"fern", room:"bedroom", name:"Fern", photo:"bedroom-1.jpg", x:17, y:59, r:34,
    where:"Chest of drawers, LEFT", drops:3,
-   note:"Likes to stay moist.",
-   warn:"Watch out: water can easily overflow from the bottom. Pour little by little. Come back later to check it's not leaking!"},
+   warn:"Water easily overflows from the bottom. Pour little by little, and come back later to check it's not leaking!"},
   {id:"peace-lily-small", room:"bedroom", name:"Peace lily – small", photo:"bedroom-1.jpg", x:46, y:55, r:32,
    where:"Chest of drawers, MIDDLE (grey pot)", drops:2,
-   note:"If the leaves droop, give it a bit more."},
+   note:"Drooping leaves = give a bit more."},
   {id:"parlour-palm", room:"bedroom", name:"Palm – small", photo:"bedroom-1.jpg", x:79, y:52, r:40,
-   where:"Chest of drawers, RIGHT (white pot, next to the thermometer)", drops:2,
-   note:"Pour onto the soil, not the leaves."},
-  {id:"lego-orchids", room:"bedroom", name:"Orchids (both pots) 🧱", photo:"bedroom-2.jpg", x:45, y:52, r:80,
-   where:"White shelf – the small one in the orange pot and the big one in the grey pot", drops:0,
-   note:"Gotcha! 😄 Both orchids are made of LEGO bricks. Zero water, zero fertiliser, zero drama – admire the flowers, then tick the box.",
-   warn:"Do NOT water! Plastic flowers, real puddles. A quick dusting is the only care they need. 🧱"},
+   where:"Chest of drawers, RIGHT (white pot)", drops:2,
+   note:"Onto the soil, not the leaves."},
+  {id:"lego-orchids", room:"bedroom", name:"Orchids 🧱", photo:"bedroom-2.jpg", x:45, y:52, r:80,
+   where:"White shelf – orange pot and grey pot", drops:0,
+   note:"Gotcha! 😄 They're LEGO. Admire them and tick the box.",
+   warn:"Do NOT water! Plastic flowers, real puddles."},
 
   // ---- Kitchen
-  {id:"kitchen-sill", room:"kitchen", name:"Window sill – all the plants 💦", photo:"kitchen-1.jpg", x:50, y:62, r:88,
-   where:"Kitchen window sill – both orchids and the little pots in front", drops:1,
-   amount:{label:"Spray only", hint:"a few sprays each – no pouring"},
-   note:"Grab the spray bottle and give everyone a fresh mist: the orchids' leaves and roots and the little pots. No worries if the window gets wet!"},
-  {id:"kitchen-sill-2", room:"kitchen", name:"Other window sill – orchid & friends 💦", photo:"kitchen-2.jpg", x:46, y:56, r:96,
-   where:"The other kitchen window sill – yellow orchid with the white and yellow pots", drops:1,
-   amount:{label:"Spray only", hint:"a few sprays each – no pouring"},
-   note:"Same as the first sill: a fresh mist from the spray bottle for everyone. No worries if the window gets wet!"},
+  {id:"kitchen-sill", room:"kitchen", name:"Window sill plants 💦", photo:"kitchen-1.jpg", x:50, y:62, r:88,
+   where:"Orchids and the little pots in front", drops:1,
+   amount:{label:"Spray only", hint:"a few sprays each"},
+   note:"Mist everyone with the spray bottle. A wet window is fine!"},
+  {id:"kitchen-sill-2", room:"kitchen", name:"Other sill: orchid & friends 💦", photo:"kitchen-2.jpg", x:46, y:56, r:96,
+   where:"Yellow orchid, white and yellow pots", drops:1,
+   amount:{label:"Spray only", hint:"a few sprays each"},
+   note:"Mist everyone with the spray bottle. A wet window is fine!"},
 
   // ---- Office
   {id:"dracaena", room:"office", name:"Dracaena", photo:"office-1.jpg", x:54, y:50, r:82,
-   where:"On the desk, pink pot", drops:2,
-   note:"Water when the top 2–3 cm of soil are dry. Brown leaf tips are normal."},
+   where:"On the desk (pink pot)", drops:2,
+   note:"When the top 2–3 cm of soil are dry. Brown tips are normal."},
   {id:"zz-small", room:"office", name:"Zanzibar gem (ZZ) – small", photo:"office-2.jpg", x:50, y:60, r:52,
-   where:"On the window sill (beige pot)", drops:1,
-   note:"Only water if the soil is completely dry."},
-  {id:"basil", room:"office", name:"Basil (smart garden with lamp)", photo:"office-3.jpg", x:24, y:56, r:42,
+   where:"Window sill (beige pot)", drops:1,
+   note:"Only if the soil is completely dry."},
+  {id:"basil", room:"office", name:"Basil (smart garden)", photo:"office-3.jpg", x:24, y:56, r:42,
    where:"White cabinet, under the white lamp", drops:2,
-   note:"Don't water the pots! Pour water into the tank (opening at the side) until the water-level float shows it's full."},
-  {id:"pineapple-4", room:"office", name:"Pineapple plant – blue ceramic pot", photo:"office-3.jpg", x:84, y:64, r:32,
-   where:"White cabinet, RIGHT of the basil, in the glazed blue ceramic pot", drops:1,
-   note:"Pour a little onto the soil only when it feels dry. Pineapples hate soggy soil."}
+   note:"Not the pots! Fill the tank (side opening) until the float shows full."},
+  {id:"pineapple-4", room:"office", name:"Pineapple – blue pot", photo:"office-3.jpg", x:84, y:64, r:32,
+   where:"White cabinet, right of the basil", drops:1,
+   note:"Only if the soil is dry – pineapples hate soggy soil."}
 ];
 /* ===== end of built-in plants ===== */
 
-const VERSION = "v3.16";
+const VERSION = "v3.17";
 const KEY = "plant-watering-v1";        // watering ticks
 const CKEY = "plant-watering-custom";   // rooms / plants / photos added on this phone
 const RKEY = "plant-watering-records";  // Hall of Fame
@@ -668,6 +695,7 @@ function route(){
   view = VIEWS.includes(h) ? h : "home";
   VIEWS.forEach(v=>document.getElementById("v-"+v).classList.toggle("hidden", v!==view));
   document.body.classList.toggle("home", view==="home");
+  document.body.classList.toggle("house", view==="house1");
   const titles = {home:"🪴 Plant watering", house1:"🏡 House 1", house2:"🏠 House 2", settings:"⚙️ Settings", create:"➕ Add a plant", fame:"🏆 Hall of Fame"};
   document.getElementById("title").textContent = titles[view];
   document.getElementById("back").classList.toggle("hidden", view==="home");
@@ -720,7 +748,8 @@ function renderTop(){
   const done = PLANTS.filter(p=>state.watered[p.id]).length;
   document.getElementById("bar").style.width = (total ? 100*done/total : 0)+"%";
   document.getElementById("count").textContent = done+" of "+total+" watered";
-  document.getElementById("left").textContent = done===total ? "All done ✓" : (total-done)+" to go";
+  document.getElementById("left").textContent = state.timerStart
+    ? "⏱ "+fmtDur((state.timerEnd||Date.now())-state.timerStart) : (done===total ? "All done ✓" : (total-done)+" to go");
   const tEnd = state.timerEnd || Date.now();
   document.getElementById("round-info").textContent = state.timerStart
     ? (state.timerEnd ? "⏱ Done in "+fmtDur(state.timerEnd-state.timerStart) : "⏱ "+fmtDur(tEnd-state.timerStart)+" so far")
@@ -764,13 +793,13 @@ function cardHTML(){
     '<div class="photo"><div class="frame" data-x="'+p.x+'" data-y="'+p.y+'" data-r="'+p.r+'" data-a="'+photoAspect(p)+'">'+
       '<img src="'+photoSrc(p)+'" alt="'+esc(p.name)+'">'+
       '<div class="ring" style="left:'+p.x+'%;top:'+p.y+'%;width:'+p.r+'%"></div></div>'+
-      (n>1 ? '<span class="badge">'+photoIndex(p)+' of '+n+' plants in this photo</span>' : '')+
+      (n>1 ? '<span class="badge">'+photoIndex(p)+' of '+n+' in this photo</span>' : '')+
       (w ? '<div class="stamp"><span>✓</span>Watered<small>'+fmtTime(w)+'</small></div>' : '')+
     '</div>'+
     '<div class="body">'+
       '<h3><a class="wiki" href="'+esc(wikiURL(p))+'" target="_blank" rel="noopener">'+esc(p.name)+' <span>ⓦ</span></a></h3>'+
       (p.where ? '<div class="where">📍 '+esc(p.where)+'</div>' : '<div class="where"></div>')+
-      '<div class="amount">'+dropsSVG(p.drops)+'<div><b>'+esc((p.amount||AMOUNTS[p.drops]).label)+'</b><small>'+esc((p.amount||AMOUNTS[p.drops]).hint)+'</small></div></div>'+
+      '<div class="amount">'+dropsSVG(p.drops)+'<div><b>'+esc((p.amount||AMOUNTS[p.drops]).label)+'</b> <small>· '+esc((p.amount||AMOUNTS[p.drops]).hint)+'</small></div></div>'+
       (p.note ? '<p class="note">'+esc(p.note)+'</p>' : '')+
       (p.warn ? '<div class="warn"><b>⚠️</b><span>'+esc(p.warn)+'</span></div>' : '')+
       '<button class="btn'+(w?'':' todo')+'" data-toggle="'+esc(p.id)+'">'+(w ? '↺ Undo – not watered yet' : '<span class="box"></span> Watered')+'</button>'+
@@ -787,6 +816,7 @@ function render(){
 function zoomPhoto(){
   const f = document.querySelector("#card .frame"); if(!f) return;
   const box = f.parentElement, Cw = box.clientWidth, Ch = box.clientHeight;
+  document.querySelector(".stage").style.setProperty("--fh", Ch+"px");
   const x = +f.dataset.x/100, y = +f.dataset.y/100, r = +f.dataset.r/100, a = +f.dataset.a;   // a = height/width
   const cover = Math.max(Cw, Ch/a);                           // smallest width that fills the box
   let Iw = 0.6*Math.min(Cw, Ch)/r;                            // circle ≈ 60% of the box
