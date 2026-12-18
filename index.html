@@ -308,7 +308,7 @@
       <p>Clears all the ticks so the next visit starts fresh.</p>
       <button class="btn small ghost" id="reset">Start a new watering round</button>
     </div>
-    <div class="foot">v3.2 · 2026-12-18</div>
+    <div class="foot">v3.3 · 2026-12-18</div>
   </main>
 </section>
 
@@ -432,12 +432,6 @@ const BASE_PLANTS = [
   {id:"parlour-palm", room:"bedroom", name:"Palm – small", photo:"bedroom-1.jpg", x:79, y:52, r:40,
    where:"Chest of drawers, RIGHT (white pot, next to the thermometer)", drops:2,
    note:"Pour onto the soil, not the leaves."},
-  {id:"basil", room:"bedroom", name:"Basil (smart garden with lamp)", photo:"bedroom-2.jpg", x:24, y:56, r:42,
-   where:"On the dresser, under the white lamp", drops:2,
-   note:"Don't water the pots! Pour water into the tank (opening at the side) until the water-level float shows it's full."},
-  {id:"pineapple-4", room:"bedroom", name:"Pineapple plant – blue ceramic pot", photo:"bedroom-2.jpg", x:84, y:64, r:32,
-   where:"On the dresser, RIGHT, in the glazed blue ceramic pot", drops:1,
-   note:"Pour a little onto the soil only when it feels dry. Pineapples hate soggy soil."},
 
   // ---- Office
   {id:"dracaena", room:"office", name:"Dracaena", photo:"office-1.jpg", x:54, y:50, r:82,
@@ -445,11 +439,17 @@ const BASE_PLANTS = [
    note:"Water when the top 2–3 cm of soil are dry. Brown leaf tips are normal."},
   {id:"zz-small", room:"office", name:"Zanzibar gem (ZZ) – small", photo:"office-2.jpg", x:50, y:60, r:52,
    where:"On the window sill (beige pot)", drops:1,
-   note:"Only water if the soil is completely dry."},
+   note:"Only water if the soil is completely dry."},,
+  {id:"basil", room:"office", name:"Basil (smart garden with lamp)", photo:"office-3.jpg", x:24, y:56, r:42,
+   where:"White cabinet, under the white lamp", drops:2,
+   note:"Don't water the pots! Pour water into the tank (opening at the side) until the water-level float shows it's full."},
+  {id:"pineapple-4", room:"office", name:"Pineapple plant – blue ceramic pot", photo:"office-3.jpg", x:84, y:64, r:32,
+   where:"White cabinet, RIGHT of the basil, in the glazed blue ceramic pot", drops:1,
+   note:"Pour a little onto the soil only when it feels dry. Pineapples hate soggy soil."}
 ];
 /* ===== end of built-in plants ===== */
 
-const VERSION = "v3.2";
+const VERSION = "v3.3";
 const KEY = "plant-watering-v1";        // watering ticks
 const CKEY = "plant-watering-custom";   // rooms / plants / photos added on this phone
 
@@ -563,6 +563,8 @@ function renderTop(){
     return '<button data-room="'+esc(r.id)+'" class="'+(r.id===current?'on ':'')+(complete?'complete':'')+'">'+
            esc(r.emoji)+' '+esc(r.name)+'<span class="n">'+(complete?'✓':d+'/'+ps.length)+'</span></button>';
   }).join("");
+  const tabOn = document.querySelector("#tabs .on");
+  if(tabOn){ const nb = document.getElementById("tabs"); nb.scrollLeft = tabOn.offsetLeft - (nb.clientWidth - tabOn.offsetWidth)/2; }
   const ps = roomPlants(current);
   const allIn = ps.length && ps.every(p=>state.watered[p.id]);
   document.getElementById("strip").innerHTML = ps.map((p,i)=>
