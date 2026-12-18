@@ -397,7 +397,7 @@
       <p>Clears all the ticks so the next visit starts fresh.</p>
       <button class="btn small ghost" id="reset">Start a new watering round</button>
     </div>
-    <div class="foot">v3.10 · 2026-12-18</div>
+    <div class="foot">v3.11 · 2026-12-18</div>
   </main>
 </section>
 
@@ -522,6 +522,9 @@ const BASE_PLANTS = [
   {id:"peace-lily-big", room:"living", name:"Peace lily – big", photo:"living-4.jpg", x:46, y:56, r:72,
    where:"On a stool between the TV and the bookshelf", drops:3,
    note:"The thirstiest plant. If its leaves droop, it needs water – it perks up within a few hours."},
+  {id:"kalanchoe", room:"living", name:"Kalanchoe", photo:"living-5.jpg", x:39, y:46, r:54,
+   where:"On the white coffee table in front of the sofa", drops:1,
+   note:"A succulent – it stores water in its thick leaves. Just a little on the soil, and skip it if the soil is still damp."},
 
   // ---- Bedroom
   {id:"fern", room:"bedroom", name:"Fern", photo:"bedroom-1.jpg", x:17, y:59, r:34,
@@ -551,7 +554,7 @@ const BASE_PLANTS = [
 ];
 /* ===== end of built-in plants ===== */
 
-const VERSION = "v3.10";
+const VERSION = "v3.11";
 const KEY = "plant-watering-v1";        // watering ticks
 const CKEY = "plant-watering-custom";   // rooms / plants / photos added on this phone
 const RKEY = "plant-watering-records";  // Hall of Fame
