@@ -7,7 +7,10 @@
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Plant watering</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪴</text></svg>">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Plants">
 <style>
   :root{
     --bg:#f4f1ea; --card:#fffdf8; --ink:#1f2a24; --muted:#6b7a70;
@@ -300,6 +303,16 @@
 <section id="v-settings" class="hidden">
   <main>
     <div class="sec">
+      <h2>📲 App</h2>
+      <p>Put the app on your home screen (works offline too), and get the newest version.</p>
+      <div class="row2">
+        <button class="btn small ghost" id="install">📲 Install on phone</button>
+        <button class="btn small ghost" id="update">🔄 Check for updates</button>
+      </div>
+      <div id="app-msg" class="msg hidden"></div>
+    </div>
+
+    <div class="sec">
       <h2>➕ Create mode</h2>
       <p>Add a plant yourself: choose a room, take or pick a photo, circle the plant and fill in the details.</p>
       <button class="btn small" data-nav="create">Add a plant</button>
@@ -343,7 +356,7 @@
       <p>Clears all the ticks so the next visit starts fresh.</p>
       <button class="btn small ghost" id="reset">Start a new watering round</button>
     </div>
-    <div class="foot">v3.6 · 2026-12-18</div>
+    <div class="foot">v3.7 · 2026-12-18</div>
   </main>
 </section>
 
@@ -493,7 +506,7 @@ const BASE_PLANTS = [
 ];
 /* ===== end of built-in plants ===== */
 
-const VERSION = "v3.6";
+const VERSION = "v3.7";
 const KEY = "plant-watering-v1";        // watering ticks
 const CKEY = "plant-watering-custom";   // rooms / plants / photos added on this phone
 const RKEY = "plant-watering-records";  // Hall of Fame
@@ -785,6 +798,45 @@ document.getElementById("rec-save").addEventListener("click", ()=>{
   d.innerHTML = (rank===1 ? "🥇 New record! You're the fastest ever, "+esc(rec.name)+"!" : "Saved! You're #"+rank+" in the Hall of Fame.")+
                 '<a href="#fame">See the Hall of Fame →</a>';
   d.classList.remove("hidden");
+});
+
+/* =================== install + updates =================== */
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+let installEvt = null;
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installEvt = e; });
+window.addEventListener("appinstalled", ()=>showMsg("app-msg", "Installed ✓ – look for the 🪴 Plants icon on your home screen."));
+const isInstalled = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
+document.getElementById("install").addEventListener("click", async ()=>{
+  const ua = navigator.userAgent;
+  if(isInstalled()) return showMsg("app-msg", "You're already using the installed app ✓");
+  if(installEvt){
+    installEvt.prompt();
+    const r = await installEvt.userChoice; installEvt = null;
+    if(r.outcome!=="accepted") showMsg("app-msg", "No problem – you can install it any time from here.");
+    return;
+  }
+  if(/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints>1))
+    return showMsg("app-msg", "On iPhone: open this page in Safari, tap the Share button (□ with ↑) at the bottom, then choose \"Add to Home Screen\" and tap Add.");
+  showMsg("app-msg", "Open your browser's menu (⋮) and choose \"Install app\" or \"Add to Home screen\". If you don't see it, open this page in Chrome.");
+});
+function isNewer(a, b){   // "v3.10" > "v3.9"
+  const x = String(a).replace(/^v/,"").split(".").map(Number), y = String(b).replace(/^v/,"").split(".").map(Number);
+  for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); }
+  return false;
+}
+document.getElementById("update").addEventListener("click", async ()=>{
+  const b = document.getElementById("update"); b.textContent = "Checking…";
+  try{
+    const html = await (await fetch("index.html?check="+Date.now(), {cache:"no-store"})).text();
+    const m = html.match(/const VERSION = "([^"]+)"/), latest = m ? m[1] : null;
+    const newer = latest && isNewer(latest, VERSION);
+    if(!newer){ showMsg("app-msg", "You have the latest version ("+VERSION+") ✓"); return; }
+    showMsg("app-msg", "Updating to "+latest+"…");
+    if("caches" in window){ for(const k of await caches.keys()) await caches.delete(k); }
+    if(navigator.serviceWorker){ const reg = await navigator.serviceWorker.getRegistration(); if(reg) await reg.update(); }
+    setTimeout(()=>location.reload(), 600);
+  }catch(err){ showMsg("app-msg", "Couldn't check right now – are you online?", true); }
+  finally{ b.textContent = "🔄 Check for updates"; }
 });
 
 /* =================== settings =================== */
