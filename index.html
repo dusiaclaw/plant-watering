@@ -311,7 +311,9 @@
 <section id="v-fame" class="hidden">
   <main>
     <p class="hello">The fastest plant heroes. Save your time from the THANK YOU screen after the last plant.</p>
+    <div class="msg hidden" id="fame-done" style="margin:0 0 12px">🎉 Round complete! Going back home starts a fresh watering round from plant #1.</div>
     <ul class="fame" id="fame-list"></ul>
+    <button class="btn" data-nav="home" style="margin-top:14px">🏠 Back to home</button>
   </main>
 </section>
 
@@ -395,7 +397,7 @@
       <p>Clears all the ticks so the next visit starts fresh.</p>
       <button class="btn small ghost" id="reset">Start a new watering round</button>
     </div>
-    <div class="foot">v3.9 · 2026-12-18</div>
+    <div class="foot">v3.10 · 2026-12-18</div>
   </main>
 </section>
 
@@ -473,7 +475,7 @@
       </div>
       <div class="done hidden" id="saverec-done"></div>
     </div>
-    <button class="btn" id="party-close">Close</button>
+    <button class="btn" id="party-close">🏆 See the Hall of Fame</button>
   </div>
 </div>
 
@@ -549,7 +551,7 @@ const BASE_PLANTS = [
 ];
 /* ===== end of built-in plants ===== */
 
-const VERSION = "v3.9";
+const VERSION = "v3.10";
 const KEY = "plant-watering-v1";        // watering ticks
 const CKEY = "plant-watering-custom";   // rooms / plants / photos added on this phone
 const RKEY = "plant-watering-records";  // Hall of Fame
@@ -638,7 +640,10 @@ function route(){
   document.getElementById("guide").classList.toggle("hidden", view!=="house1");
   document.getElementById("hprog").classList.toggle("hidden", view!=="house1");
   if(view!=="house1") document.getElementById("legend").classList.add("hidden");
-  if(view==="home") renderHome();
+  if(view==="home"){
+    if(roundDone()){ state = fresh(); current = ROOMS[0].id; pos = 0; save(); }   // finished round → start over from plant #1
+    renderHome();
+  }
   if(view==="house1"){
     if(!ROOMS.some(r=>r.id===current)) current = ROOMS[0].id;
     const fi = focusId ? roomPlants(current).findIndex(p=>p.id===focusId) : -1;
@@ -715,7 +720,7 @@ function cardHTML(){
     const next = ROOMS.find(r=>roomPlants(r.id).some(p=>!state.watered[p.id]));
     return allDone
       ? '<div class="finish"><div class="big">🎉</div><h2>All plants watered!</h2><p>Every plant in every room is done.</p><p>Thank you so much 💚</p>'+
-        '<button class="btn ghost" data-nav="home">Back to home</button></div>'
+        '<button class="btn" data-nav="fame">🏆 Hall of Fame</button></div>'
       : '<div class="finish"><div class="big">✅</div><h2>'+esc(room.name)+' is done!</h2><p>Great job – on to the next room.</p>'+
         '<button class="btn" data-room="'+esc(next.id)+'">Next: '+esc(next.emoji)+' '+esc(next.name)+' →</button></div>';
   }
@@ -822,7 +827,9 @@ legend.querySelector("summary").addEventListener("click", e=>{ e.preventDefault(
 
 /* =================== hall of fame =================== */
 function saveRecords(){ localStorage.setItem(RKEY, JSON.stringify(records)); }
+function roundDone(){ return PLANTS.length>0 && PLANTS.every(p=>state.watered[p.id]); }
 function renderFame(){
+  document.getElementById("fame-done").classList.toggle("hidden", !roundDone());
   const list = records.slice().sort((a,b)=>a.ms-b.ms);
   const medal = ["🥇","🥈","🥉"];
   document.getElementById("fame-list").innerHTML = list.length ? list.map((r,i)=>
@@ -850,7 +857,7 @@ document.getElementById("rec-save").addEventListener("click", ()=>{
   document.getElementById("saverec-form").classList.add("hidden");
   const d = document.getElementById("saverec-done");
   d.innerHTML = (rank===1 ? "🥇 New record! You're the fastest ever, "+esc(rec.name)+"!" : "Saved! You're #"+rank+" in the Hall of Fame.")+
-                '<a href="#fame">See the Hall of Fame →</a>';
+                '';
   d.classList.remove("hidden");
 });
 
@@ -1288,7 +1295,7 @@ function celebrate(soundPlayed){
   setTimeout(()=>{ document.getElementById("party").classList.remove("hidden"); confetti(); }, 350);
   if(navigator.vibrate) navigator.vibrate([60,40,60,40,200]);
 }
-document.getElementById("party-close").addEventListener("click", ()=>document.getElementById("party").classList.add("hidden"));
+document.getElementById("party-close").addEventListener("click", ()=>{ document.getElementById("party").classList.add("hidden"); go("fame"); });
 
 // splash: logo + version for a moment, then fade away
 document.getElementById("splash-v").textContent = VERSION+" · 2026-12-18";
