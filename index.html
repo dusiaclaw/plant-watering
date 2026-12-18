@@ -397,7 +397,7 @@
       <p>Clears all the ticks so the next visit starts fresh.</p>
       <button class="btn small ghost" id="reset">Start a new watering round</button>
     </div>
-    <div class="foot">v3.13 · 2026-12-18</div>
+    <div class="foot">v3.14 · 2026-12-18</div>
   </main>
 </section>
 
@@ -494,6 +494,7 @@ const BASE_ROOMS = [
   {id:"living",  name:"Living room", emoji:"🛋️"},
   {id:"bedroom", name:"Bedroom",     emoji:"🛏️"},
   {id:"office",  name:"Office",      emoji:"💻"},
+  {id:"kitchen", name:"Kitchen",     emoji:"🍳"},
 ];
 
 const BASE_PLANTS = [
@@ -542,6 +543,12 @@ const BASE_PLANTS = [
    note:"Gotcha! 😄 Both orchids are made of LEGO bricks. Zero water, zero fertiliser, zero drama – admire the flowers, then tick the box.",
    warn:"Do NOT water! Plastic flowers, real puddles. A quick dusting is the only care they need. 🧱"},
 
+  // ---- Kitchen
+  {id:"kitchen-sill", room:"kitchen", name:"Window sill – all the plants 💦", photo:"kitchen-1.jpg", x:50, y:62, r:88,
+   where:"Kitchen window sill – both orchids and the little pots in front", drops:1,
+   amount:{label:"Spray only", hint:"a few sprays each – no pouring"},
+   note:"Grab the spray bottle and give everyone a fresh mist: the orchids' leaves and roots and the little pots. No worries if the window gets wet!"},
+
   // ---- Office
   {id:"dracaena", room:"office", name:"Dracaena", photo:"office-1.jpg", x:54, y:50, r:82,
    where:"On the desk, pink pot", drops:2,
@@ -558,7 +565,7 @@ const BASE_PLANTS = [
 ];
 /* ===== end of built-in plants ===== */
 
-const VERSION = "v3.13";
+const VERSION = "v3.14";
 const KEY = "plant-watering-v1";        // watering ticks
 const CKEY = "plant-watering-custom";   // rooms / plants / photos added on this phone
 const RKEY = "plant-watering-records";  // Hall of Fame
@@ -742,7 +749,7 @@ function cardHTML(){
     '<div class="body">'+
       '<h3>'+esc(p.name)+'</h3>'+
       (p.where ? '<div class="where">📍 '+esc(p.where)+'</div>' : '<div class="where"></div>')+
-      '<div class="amount">'+dropsSVG(p.drops)+'<div><b>'+AMOUNTS[p.drops].label+'</b><small>'+AMOUNTS[p.drops].hint+'</small></div></div>'+
+      '<div class="amount">'+dropsSVG(p.drops)+'<div><b>'+esc((p.amount||AMOUNTS[p.drops]).label)+'</b><small>'+esc((p.amount||AMOUNTS[p.drops]).hint)+'</small></div></div>'+
       (p.note ? '<p class="note">'+esc(p.note)+'</p>' : '')+
       (p.warn ? '<div class="warn"><b>⚠️</b><span>'+esc(p.warn)+'</span></div>' : '')+
       '<button class="btn'+(w?'':' todo')+'" data-toggle="'+esc(p.id)+'">'+(w ? '↺ Undo – not watered yet' : '<span class="box"></span> Watered')+'</button>'+
