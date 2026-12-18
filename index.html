@@ -89,6 +89,8 @@
   .stamp small{font-weight:400;font-size:14px;margin-top:4px}
   .body{padding:12px 14px 14px}
   .body h3{margin:0;font-size:19px}
+  .body h3 a.wiki{color:inherit;text-decoration:underline dotted 1.5px;text-underline-offset:4px}
+  .body h3 a.wiki span{font-size:13px;color:var(--water);vertical-align:2px}
   .where{color:var(--muted);font-size:14px;margin:1px 0 8px}
   .amount{display:flex;align-items:center;gap:12px;background:var(--water-soft);border-radius:12px;padding:7px 12px}
   .amount b{display:block;font-size:15px}
@@ -397,7 +399,7 @@
       <p>Clears all the ticks so the next visit starts fresh.</p>
       <button class="btn small ghost" id="reset">Start a new watering round</button>
     </div>
-    <div class="foot">v3.14 · 2026-12-18</div>
+    <div class="foot">v3.16 · 2026-12-18</div>
   </main>
 </section>
 
@@ -490,6 +492,21 @@ const AMOUNTS = [
   {label:"A lot", hint:"about 2 glasses · 500 ml"},
 ];
 
+// Wikipedia page for each built-in plant (plants added on the phone fall back to a Wikipedia search)
+const WIKI = {
+  "date-palm":"Phoenix_roebelenii", "money-tree":"Pachira_aquatica", "xmas-tree":"Christmas_tree",
+  "zz-big":"Zamioculcas", "zz-small":"Zamioculcas", "peace-lily-big":"Spathiphyllum", "peace-lily-small":"Spathiphyllum",
+  "kalanchoe":"Kalanchoe_blossfeldiana", "fern":"Fern", "parlour-palm":"Chamaedorea_elegans",
+  "lego-orchids":"Lego", "kitchen-sill":"Phalaenopsis", "kitchen-sill-2":"Phalaenopsis",
+  "dracaena":"Dracaena_(plant)", "basil":"Basil",
+  "pineapple-1":"Pineapple", "pineapple-2":"Pineapple", "pineapple-3":"Pineapple", "pineapple-4":"Pineapple"
+};
+function wikiURL(p){
+  if(WIKI[p.id]) return "https://en.wikipedia.org/wiki/"+WIKI[p.id];
+  const q = String(p.name).replace(/\(.*?\)/g,"").split(/[–-]/)[0].replace(/[^\p{L}\p{N} ]/gu,"").trim();
+  return "https://en.wikipedia.org/w/index.php?search="+encodeURIComponent(q);
+}
+
 const BASE_ROOMS = [
   {id:"living",  name:"Living room", emoji:"🛋️"},
   {id:"bedroom", name:"Bedroom",     emoji:"🛏️"},
@@ -548,6 +565,10 @@ const BASE_PLANTS = [
    where:"Kitchen window sill – both orchids and the little pots in front", drops:1,
    amount:{label:"Spray only", hint:"a few sprays each – no pouring"},
    note:"Grab the spray bottle and give everyone a fresh mist: the orchids' leaves and roots and the little pots. No worries if the window gets wet!"},
+  {id:"kitchen-sill-2", room:"kitchen", name:"Other window sill – orchid & friends 💦", photo:"kitchen-2.jpg", x:46, y:56, r:96,
+   where:"The other kitchen window sill – yellow orchid with the white and yellow pots", drops:1,
+   amount:{label:"Spray only", hint:"a few sprays each – no pouring"},
+   note:"Same as the first sill: a fresh mist from the spray bottle for everyone. No worries if the window gets wet!"},
 
   // ---- Office
   {id:"dracaena", room:"office", name:"Dracaena", photo:"office-1.jpg", x:54, y:50, r:82,
@@ -565,7 +586,7 @@ const BASE_PLANTS = [
 ];
 /* ===== end of built-in plants ===== */
 
-const VERSION = "v3.14";
+const VERSION = "v3.16";
 const KEY = "plant-watering-v1";        // watering ticks
 const CKEY = "plant-watering-custom";   // rooms / plants / photos added on this phone
 const RKEY = "plant-watering-records";  // Hall of Fame
@@ -747,7 +768,7 @@ function cardHTML(){
       (w ? '<div class="stamp"><span>✓</span>Watered<small>'+fmtTime(w)+'</small></div>' : '')+
     '</div>'+
     '<div class="body">'+
-      '<h3>'+esc(p.name)+'</h3>'+
+      '<h3><a class="wiki" href="'+esc(wikiURL(p))+'" target="_blank" rel="noopener">'+esc(p.name)+' <span>ⓦ</span></a></h3>'+
       (p.where ? '<div class="where">📍 '+esc(p.where)+'</div>' : '<div class="where"></div>')+
       '<div class="amount">'+dropsSVG(p.drops)+'<div><b>'+esc((p.amount||AMOUNTS[p.drops]).label)+'</b><small>'+esc((p.amount||AMOUNTS[p.drops]).hint)+'</small></div></div>'+
       (p.note ? '<p class="note">'+esc(p.note)+'</p>' : '')+
