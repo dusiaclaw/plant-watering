@@ -186,6 +186,9 @@
   .party-box .big{font-size:64px;line-height:1}
   .party-box h2{margin:10px 0 6px;font-size:44px;letter-spacing:1px;color:var(--green);line-height:1.05}
   .party-box p{margin:0 0 4px;color:var(--muted);font-size:16px}
+  .party-box .ptime{margin:12px 0 8px;font-size:15px;color:var(--ink)}
+  .party-box .ptime b{display:block;font-size:30px;color:var(--water);letter-spacing:.5px}
+  .party-box .joke{font-size:15.5px;color:var(--ink);font-style:italic;line-height:1.4;margin-bottom:2px}
   @keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
   @keyframes fadein{from{opacity:0}}
 </style>
@@ -308,7 +311,7 @@
       <p>Clears all the ticks so the next visit starts fresh.</p>
       <button class="btn small ghost" id="reset">Start a new watering round</button>
     </div>
-    <div class="foot">v3.3 · 2026-12-18</div>
+    <div class="foot">v3.4 · 2026-12-18</div>
   </main>
 </section>
 
@@ -372,7 +375,8 @@
     <div class="big">🪴💚</div>
     <h2>THANK YOU!</h2>
     <p>Every single plant is watered.</p>
-    <p>You're a star – the plants (and we) are very grateful!</p>
+    <div class="ptime" id="party-time"></div>
+    <p class="joke" id="party-joke"></p>
     <button class="btn" id="party-close">Close</button>
   </div>
 </div>
@@ -449,7 +453,7 @@ const BASE_PLANTS = [
 ];
 /* ===== end of built-in plants ===== */
 
-const VERSION = "v3.3";
+const VERSION = "v3.4";
 const KEY = "plant-watering-v1";        // watering ticks
 const CKEY = "plant-watering-custom";   // rooms / plants / photos added on this phone
 
@@ -489,6 +493,11 @@ function dropsSVG(n){
   }
   return s+'</span>';
 }
+function fmtDur(ms){
+  const t = Math.max(0, Math.round(ms/1000)), h = Math.floor(t/3600), m = Math.floor(t%3600/60), sec = t%60;
+  return h ? h+" h "+String(m).padStart(2,"0")+" min" : m ? m+" min "+String(sec).padStart(2,"0")+" s" : sec+" s";
+}
+setInterval(()=>{ if(view==="house1" && state.timerStart && !state.timerEnd) renderTop(); }, 15000);
 function fmtTime(ts){
   const d = new Date(ts);
   return d.toLocaleDateString(undefined,{weekday:"short", day:"numeric", month:"short"})+", "+
@@ -521,7 +530,9 @@ function route(){
   if(view==="house1"){
     if(!ROOMS.some(r=>r.id===current)) current = ROOMS[0].id;
     const fi = focusId ? roomPlants(current).findIndex(p=>p.id===focusId) : -1;
-    pos = fi>=0 ? fi : firstOpen(current); focusId = null; render();
+    pos = fi>=0 ? fi : firstOpen(current); focusId = null;
+    if(!state.timerStart && !PLANTS.every(p=>state.watered[p.id])){ state.timerStart = Date.now(); save(); }   // ⏱ starts
+    render();
   }
   if(view==="settings") renderSettings();
   if(view==="create") openCreate();
@@ -555,7 +566,10 @@ function renderTop(){
   document.getElementById("bar").style.width = (total ? 100*done/total : 0)+"%";
   document.getElementById("count").textContent = done+" of "+total+" watered";
   document.getElementById("left").textContent = done===total ? "All done ✓" : (total-done)+" to go";
-  document.getElementById("round-info").textContent = "Round started "+fmtTime(state.started);
+  const tEnd = state.timerEnd || Date.now();
+  document.getElementById("round-info").textContent = state.timerStart
+    ? (state.timerEnd ? "⏱ Done in "+fmtDur(state.timerEnd-state.timerStart) : "⏱ "+fmtDur(tEnd-state.timerStart)+" so far")
+    : "Round started "+fmtTime(state.started);
   document.getElementById("tabs").innerHTML = ROOMS.map(r=>{
     const ps = roomPlants(r.id);
     const d = ps.filter(p=>state.watered[p.id]).length;
@@ -654,8 +668,10 @@ document.addEventListener("click", e=>{
   if(t.id==="prev"){ flipTo(pos-1, -1); return; }
   if(t.id==="next"){ flipTo(pos+1, 1); return; }
   const id = t.dataset.toggle;
-  if(state.watered[id]){ delete state.watered[id]; save(); render(); return; }
-  state.watered[id] = Date.now(); save();
+  if(state.watered[id]){ delete state.watered[id]; delete state.timerEnd; save(); render(); return; }
+  state.watered[id] = Date.now();
+  if(PLANTS.every(p=>state.watered[p.id])) state.timerEnd = Date.now();   // ⏱ stops
+  save();
   if(navigator.vibrate) navigator.vibrate(30);
   renderTop();
   flipTo(nextOpen(), 1);
@@ -994,7 +1010,38 @@ function confetti(){
     else x.clearRect(0,0,W,H);
   })(t0);
 }
+// a few jokes per speed bracket (minutes); one is picked at random
+const JOKES = [
+  {max:5, label:"Lightning speed!", lines:[
+    "Did you water them or just wave the watering can at them from the door? 😄",
+    "Faster than a cactus deciding it's thirsty. The Olympic hose team is calling! 🏅",
+    "The Flash just called – he wants his speed back. ⚡",
+    "That wasn't watering, that was a drive-by sprinkling! 💨"]},
+  {max:15, label:"Quick and efficient!", lines:[
+    "In and out like a professional plant ninja. 🥷",
+    "So efficient the plants barely had time to say thank you – so we'll say it for them!",
+    "Quicker than the basil grows a single leaf. Impressive! 🌿"]},
+  {max:30, label:"The perfect pace!", lines:[
+    "Not too fast, not too slow – the plants felt seen, heard and hydrated. 💧",
+    "Just right! Even the fern is happy, and the fern is never happy.",
+    "A beautifully balanced watering. Somewhere, a gardening magazine wants an interview. 📰"]},
+  {max:60, label:"Nice and relaxed!", lines:[
+    "A leisurely stroll through the jungle – did you stop to chat with the peace lily? 🌸",
+    "Such quality attention – the money tree might even pay you back. 💸",
+    "You watered them so gently they think it was a spa day. 🧖"]},
+  {max:Infinity, label:"A true marathon!", lines:[
+    "Over an hour! Did you read them a bedtime story too? 📖",
+    "That's not a watering, that's a full botanical expedition. Did you pack snacks? 🎒",
+    "The pineapples grew a little while you were here. Respect for the dedication! 🍍",
+    "We're starting to think you moved in. The Zanzibar gem says you're family now. 🏡"]},
+];
 function celebrate(){
+  const tm = document.getElementById("party-time"), jk = document.getElementById("party-joke");
+  if(state.timerStart && state.timerEnd){
+    const ms = state.timerEnd - state.timerStart, b = JOKES.find(j=>ms/60000 < j.max);
+    tm.innerHTML = "It took you<b>"+fmtDur(ms)+"</b>"+b.label;
+    jk.textContent = b.lines[Math.floor(Math.random()*b.lines.length)];
+  } else { tm.innerHTML = ""; jk.textContent = "You're a star – the plants (and we) are very grateful!"; }
   fanfare();   // must start inside the tap, or phones block the sound
   setTimeout(()=>{ document.getElementById("party").classList.remove("hidden"); confetti(); }, 350);
   if(navigator.vibrate) navigator.vibrate([60,40,60,40,200]);
