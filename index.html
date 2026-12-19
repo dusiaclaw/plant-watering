@@ -82,6 +82,11 @@
         border:3px solid #fff;box-shadow:0 0 0 3px var(--water),0 0 0 3000px rgba(0,0,0,.28);
         pointer-events:none;animation:pulse 2.2s ease-in-out infinite}
   @keyframes pulse{50%{border-color:#bfe0ff}}
+  .photo{touch-action:none}
+  .zoombtns{position:absolute;right:8px;bottom:8px;z-index:2;display:flex;gap:8px}
+  .zoombtns button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:var(--green);
+        font-size:24px;font-weight:700;line-height:1;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .zoombtns button:active{transform:scale(.92)}
   .badge{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;padding:4px 9px;border-radius:99px}
   .stamp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
          background:rgba(47,93,70,.55);color:#fff;font-weight:700;font-size:20px;text-align:center}
@@ -613,7 +618,7 @@ const BASE_PLANTS = [
 ];
 /* ===== end of built-in plants ===== */
 
-const VERSION = "v3.17";
+const VERSION = "v3.18";
 const KEY = "plant-watering-v1";        // watering ticks
 const CKEY = "plant-watering-custom";   // rooms / plants / photos added on this phone
 const RKEY = "plant-watering-records";  // Hall of Fame
@@ -795,6 +800,7 @@ function cardHTML(){
       '<div class="ring" style="left:'+p.x+'%;top:'+p.y+'%;width:'+p.r+'%"></div></div>'+
       (n>1 ? '<span class="badge">'+photoIndex(p)+' of '+n+' in this photo</span>' : '')+
       (w ? '<div class="stamp"><span>✓</span>Watered<small>'+fmtTime(w)+'</small></div>' : '')+
+      '<div class="zoombtns"><button data-zoom="0.667" aria-label="Zoom out">−</button><button data-zoom="1.5" aria-label="Zoom in">+</button></div>'+
     '</div>'+
     '<div class="body">'+
       '<h3><a class="wiki" href="'+esc(wikiURL(p))+'" target="_blank" rel="noopener">'+esc(p.name)+' <span>ⓦ</span></a></h3>'+
@@ -824,9 +830,62 @@ function zoomPhoto(){
   const Ih = Iw*a;
   const left = Math.min(0, Math.max(Cw-Iw, Cw/2 - x*Iw));
   const top  = Math.min(0, Math.max(Ch-Ih, Ch/2 - y*Ih));
-  Object.assign(f.style, {width:Iw+"px", height:Ih+"px", left:left+"px", top:top+"px"});
+  zv = {f, Cw, Ch, a, Iw, left, top, base:Iw, min:Math.min(Cw, Ch/a), max:Math.max(Iw, cover)*4};
+  placeFrame();
 }
 window.addEventListener("resize", ()=>{ if(view==="house1") zoomPhoto(); });
+
+/* ---- manual zoom: + / − buttons, pinch, drag to pan, mouse wheel.
+   The circle lives inside the frame, so it always stays on the plant. */
+let zv = null;
+const zoomed = () => zv && Math.abs(zv.Iw - zv.base) > 1;
+function placeFrame(){
+  const {f, Cw, Ch, a, Iw} = zv, Ih = Iw*a;
+  // no gaps while the picture is bigger than the box; centre it when it is smaller
+  zv.left = Iw >= Cw ? Math.min(0, Math.max(Cw-Iw, zv.left)) : (Cw-Iw)/2;
+  zv.top  = Ih >= Ch ? Math.min(0, Math.max(Ch-Ih, zv.top))  : (Ch-Ih)/2;
+  Object.assign(f.style, {width:Iw+"px", height:Ih+"px", left:zv.left+"px", top:zv.top+"px"});
+}
+function zoomBy(k, fx, fy){      // fx,fy = point in the box that stays put
+  if(!zv || !zv.f.isConnected) return;
+  if(fx==null){ fx = zv.Cw/2; fy = zv.Ch/2; }
+  const nw = Math.max(zv.min, Math.min(zv.max, zv.Iw*k)), s = nw/zv.Iw;
+  zv.left = fx - (fx - zv.left)*s; zv.top = fy - (fy - zv.top)*s; zv.Iw = nw;
+  placeFrame();
+}
+function panBy(dx, dy){ if(!zv) return; zv.left += dx; zv.top += dy; placeFrame(); }
+const ptrs = new Map(); let pinch = null;
+function boxPoint(x, y){ const r = zv.f.parentElement.getBoundingClientRect(); return [x - r.left, y - r.top]; }
+function pinchInfo(){
+  const [a, b] = [...ptrs.values()];
+  return {d: Math.hypot(a.x-b.x, a.y-b.y) || 1, x:(a.x+b.x)/2, y:(a.y+b.y)/2};
+}
+document.getElementById("card").addEventListener("pointerdown", e=>{
+  if(!e.target.closest(".photo") || e.target.closest("button") || !zv) return;
+  ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(ptrs.size===2) pinch = pinchInfo();
+});
+document.addEventListener("pointermove", e=>{
+  const p = ptrs.get(e.pointerId); if(!p || !zv) return;
+  const ox = p.x, oy = p.y; p.x = e.clientX; p.y = e.clientY;
+  if(ptrs.size>=2 && pinch){
+    const n = pinchInfo(), [fx, fy] = boxPoint(n.x, n.y);
+    panBy(n.x - pinch.x, n.y - pinch.y);
+    zoomBy(n.d/pinch.d, fx, fy);
+    pinch = n;
+  } else if(ptrs.size===1 && (zoomed() || e.pointerType==="mouse")){
+    panBy(e.clientX - ox, e.clientY - oy);
+  }
+});
+const ptrUp = e=>{ ptrs.delete(e.pointerId); pinch = ptrs.size===2 ? pinchInfo() : null; };
+document.addEventListener("pointerup", ptrUp);
+document.addEventListener("pointercancel", ptrUp);
+document.getElementById("card").addEventListener("wheel", e=>{
+  if(!e.target.closest(".photo") || !zv) return;
+  e.preventDefault();
+  const [fx, fy] = boxPoint(e.clientX, e.clientY);
+  zoomBy(Math.exp(-e.deltaY*0.002), fx, fy);
+}, {passive:false});
 
 // flip the card over to a new position (dir 1 = forward, -1 = back)
 function flipTo(newPos, dir){
@@ -855,6 +914,8 @@ document.addEventListener("click", e=>{
   const nav = e.target.closest("[data-nav]");
   if(nav){ go(nav.dataset.nav); return; }
   if(view!=="house1") return;
+  const z = e.target.closest("[data-zoom]");
+  if(z){ zoomBy(+z.dataset.zoom); return; }
   const t = e.target.closest("[data-room],[data-toggle],[data-go],#prev,#next");
   if(!t || t.disabled || busy) return;   // ignore taps while the card is flipping
   if(t.dataset.room){
@@ -888,11 +949,16 @@ document.addEventListener("click", e=>{
 });
 
 // swipe left/right on the card
-let sx=null, sy=null;
+let sx=null, sy=null, noSwipe=false;
 const stage = document.querySelector(".stage");
-stage.addEventListener("touchstart", e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; }, {passive:true});
+stage.addEventListener("touchstart", e=>{
+  sx=e.touches[0].clientX; sy=e.touches[0].clientY;
+  // pinching, or dragging a zoomed photo around, is not a swipe to the next plant
+  noSwipe = e.touches.length>1 || (zoomed() && !!e.target.closest(".photo"));
+}, {passive:true});
+stage.addEventListener("touchmove", e=>{ if(e.touches.length>1) noSwipe = true; }, {passive:true});
 stage.addEventListener("touchend", e=>{
-  if(sx===null) return;
+  if(sx===null || noSwipe || e.touches.length){ if(!e.touches.length) sx=null; return; }
   const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; sx=null;
   if(Math.abs(dx)<60 || Math.abs(dx)<Math.abs(dy)*1.5) return;
   const b = document.getElementById(dx<0 ? "next" : "prev");
