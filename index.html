@@ -53,6 +53,7 @@
   .tile .go{font-size:24px;color:var(--green)}
   .tile .pill{display:inline-block;margin-top:4px;background:var(--done);color:var(--green);border-radius:99px;padding:2px 9px;font-size:13px;font-weight:600}
   .tile.wip svg{display:block;width:100%;height:auto}
+  .tile:not(.wip) .wipbadge{display:none}
   .tile.settings .tile-body{padding:16px}
   .tile.settings .ic{font-size:28px}
 
@@ -190,6 +191,16 @@
   .placer .ring{animation:none}
   .hint{font-size:13px;color:var(--muted);margin-top:6px}
   input[type=range]{width:100%;accent-color:var(--water)}
+  .housesel{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .housesel button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 6px;font-size:15px;color:var(--ink)}
+  .housesel button span{display:block;font-size:26px;line-height:1.1}
+  .housesel button.on{border-color:var(--water);background:var(--water-soft);color:#1e4f78;font-weight:700}
+  .names{display:flex;flex-direction:column;gap:8px}
+  .names label{display:flex;align-items:center;gap:10px;font-size:14px}
+  .names input{flex:1;font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  .mine li.hh{border-top:0;padding:14px 0 0;font-weight:800;font-size:16px;color:var(--ink)}
+  .aihouse{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 10px}
+  .aihouse select{flex:1;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
   .dropsel{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
   .dropsel button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 2px;font-size:12px;color:var(--muted)}
   .dropsel button .drops svg{width:14px;height:18px}
@@ -326,11 +337,11 @@
     <p class="hello">Thank you for looking after our plants! Pick a house to start.</p>
     <button class="tile house" data-nav="house1">
       <div class="pic h1"><svg class="house" viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="146" rx="78" ry="8" fill="rgba(0,0,0,.08)"/><rect x="46" y="70" width="108" height="76" rx="4" fill="#fffdf8"/><path d="M32 76 100 20l68 56z" fill="#c4643a" stroke="#c4643a" stroke-width="8" stroke-linejoin="round"/><rect x="128" y="30" width="14" height="28" rx="2" fill="#c4643a"/><rect x="88" y="104" width="26" height="42" rx="3" fill="#2f5d46"/><circle cx="108" cy="126" r="2.2" fill="#f2c230"/><rect x="58" y="88" width="22" height="22" rx="3" fill="#cfe6f7"/><rect x="124" y="88" width="22" height="22" rx="3" fill="#cfe6f7"/><path d="M66 110c0-8 0-12 1-16" stroke="#3c7a52" stroke-width="2" fill="none"/><path d="M67 100c-6-1-9-5-9-9 5 0 8 3 9 9z" fill="#5a9a6b"/><path d="M67 97c5-2 8-6 8-10-5 1-7 4-8 10z" fill="#4f8a6a"/><rect x="61" y="106" width="12" height="6" rx="1" fill="#c8693f"/><path d="M136 110c0-6 0-9 1-12" stroke="#3c7a52" stroke-width="2" fill="none"/><path d="M137 102c-5-1-8-4-8-8 5 0 7 3 8 8z" fill="#5a9a6b"/><rect x="131" y="106" width="12" height="6" rx="1" fill="#c8693f"/><path d="M150 60c-4 6-6 9-6 12a6 6 0 0 0 12 0c0-3-2-6-6-12z" fill="#7cc0f5"/></svg></div>
-      <div class="tile-body"><div><h2>House 1<span class="pill" id="h1-pill"></span></h2><div class="sub" id="h1-sub"></div></div><span class="go">›</span></div>
+      <div class="tile-body"><div><h2><span id="house1-name">House 1</span><span class="pill" id="house1-pill"></span></h2><div class="sub" id="house1-sub"></div></div><span class="go">›</span></div>
     </button>
-    <button class="tile house wip" data-nav="house2">
-      <div class="pic h2"><svg class="house" viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="146" rx="78" ry="8" fill="rgba(0,0,0,.08)"/><rect x="46" y="70" width="108" height="76" rx="4" fill="#ece7dc"/><path d="M32 76 100 20l68 56z" fill="#9aa49d" stroke="#9aa49d" stroke-width="8" stroke-linejoin="round"/><rect x="128" y="30" width="14" height="28" rx="2" fill="#9aa49d"/><rect x="88" y="104" width="26" height="42" rx="3" fill="#8a938c"/><circle cx="108" cy="126" r="2.2" fill="#f2c230"/><rect x="58" y="88" width="22" height="22" rx="3" fill="#cfe6f7"/><rect x="124" y="88" width="22" height="22" rx="3" fill="#cfe6f7"/><g transform="translate(156 112)"><path d="M8 0h7l8 32H0z" fill="#ec7a2b"/><path d="M5 11h13l2 6H3z" fill="#fff"/><rect x="-4" y="31" width="31" height="5" rx="1.5" fill="#d4661d"/></g><rect x="40" y="62" width="120" height="7" rx="2" fill="#f2c230"/><path d="M52 62h10l-5 7h-10zM82 62h10l-5 7H77zM112 62h10l-5 7h-10zM142 62h10l-5 7h-10z" fill="#262626"/></svg><span class="wipbadge">🚧 Work in progress</span></div>
-      <div class="tile-body"><div><h2>House 2</h2><div class="sub">Work in progress – coming soon</div></div><span class="go">›</span></div>
+    <button class="tile house wip" data-nav="house2" id="house2-tile">
+      <div class="pic h2"><svg class="house" viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="146" rx="78" ry="8" fill="rgba(0,0,0,.08)"/><rect x="46" y="70" width="108" height="76" rx="4" fill="#ece7dc"/><path d="M32 76 100 20l68 56z" fill="#9aa49d" stroke="#9aa49d" stroke-width="8" stroke-linejoin="round"/><rect x="128" y="30" width="14" height="28" rx="2" fill="#9aa49d"/><rect x="88" y="104" width="26" height="42" rx="3" fill="#8a938c"/><circle cx="108" cy="126" r="2.2" fill="#f2c230"/><rect x="58" y="88" width="22" height="22" rx="3" fill="#cfe6f7"/><rect x="124" y="88" width="22" height="22" rx="3" fill="#cfe6f7"/><g transform="translate(156 112)"><path d="M8 0h7l8 32H0z" fill="#ec7a2b"/><path d="M5 11h13l2 6H3z" fill="#fff"/><rect x="-4" y="31" width="31" height="5" rx="1.5" fill="#d4661d"/></g><rect x="40" y="62" width="120" height="7" rx="2" fill="#f2c230"/><path d="M52 62h10l-5 7h-10zM82 62h10l-5 7H77zM112 62h10l-5 7h-10zM142 62h10l-5 7h-10z" fill="#262626"/></svg><span class="wipbadge">🚧 No plants yet</span></div>
+      <div class="tile-body"><div><h2><span id="house2-name">House 2</span><span class="pill" id="house2-pill"></span></h2><div class="sub" id="house2-sub"></div></div><span class="go">›</span></div>
     </button>
     <div class="minis">
       <button class="tile" data-nav="fame">
@@ -353,12 +364,7 @@
   </main>
 </section>
 
-<!-- ===== House 2 ===== -->
-<section id="v-house2" class="hidden">
-  <main><div class="empty"><div style="font-size:48px">🚧</div><h2 style="color:var(--ink);margin:6px 0">House 2</h2>Work in progress – the plants for this house will be added soon.</div></main>
-</section>
-
-<!-- ===== House 1 ===== -->
+<!-- ===== A house (House 1 and House 2 share this view) ===== -->
 <section id="v-house1" class="hidden">
   <nav id="tabs"></nav>
   <main>
@@ -389,8 +395,8 @@
 
     <div class="sec">
       <h2>➕ Create mode</h2>
-      <p>Add a plant yourself: choose a room, take or pick a photo, circle the plant and fill in the details.</p>
-      <button class="btn small" data-nav="create" onclick="editId=null">Add a plant</button>
+      <p>Add a plant yourself: choose the house and room, take or pick a photo, circle the plant and fill in the details. Works without internet.</p>
+      <button class="btn small" data-nav="create" onclick="editId=null;createHouse=null">Add a plant</button>
     </div>
 
     <div class="sec">
@@ -401,6 +407,7 @@
         <li>Paste it into the AI and attach your plant photos.</li>
         <li>Save the file it gives you (<b>plants.json</b>), then upload it here <b>together with the same photos</b>.</li>
       </ol>
+      <label class="aihouse">Add the plants to <select id="ai-house"></select></label>
       <textarea class="prompt" id="ai-prompt" readonly></textarea>
       <div class="row2" style="margin-top:10px">
         <button class="btn small ghost" id="copy-prompt">📋 Copy prompt</button>
@@ -422,6 +429,12 @@
     </div>
 
     <div class="sec">
+      <h2>🏠 Houses</h2>
+      <p>Give the houses your own names.</p>
+      <div class="names" id="house-names"></div>
+    </div>
+
+    <div class="sec">
       <h2>🪴 Plants</h2>
       <p>Tap ✏️ to change a plant's name, room, photo, circle, water or tips. Changes are saved on this phone.</p>
       <ul class="mine" id="mine"></ul>
@@ -429,10 +442,10 @@
 
     <div class="sec">
       <h2>🔄 New watering round</h2>
-      <p>Clears all the ticks so the next visit starts fresh.</p>
-      <button class="btn small ghost" id="reset">Start a new watering round</button>
+      <p>Clears the ticks of a house so the next visit starts fresh.</p>
+      <div class="row2" id="reset-btns"></div>
     </div>
-    <div class="foot">v3.17 · 2026-12-18</div>
+    <div class="foot">v3.19 · 2026-12-19</div>
   </main>
 </section>
 
@@ -441,7 +454,12 @@
   <main>
     <div class="sec">
       <div class="field">
-        <label>1. Room</label>
+        <label>1. Which house?</label>
+        <div class="housesel" id="c-house"></div>
+      </div>
+      <div id="c-rest">
+      <div class="field">
+        <label>2. Room</label>
         <select id="c-room"></select>
         <div class="newroom hidden" id="c-newroom">
           <input type="text" id="c-remoji" value="🪴" maxlength="4" aria-label="Room emoji">
@@ -449,20 +467,20 @@
         </div>
       </div>
       <div class="field">
-        <label>2. Photo</label>
+        <label>3. Photo</label>
         <div class="pics" id="c-pics"></div>
         <div class="hint">Use a photo that's already in this room (for a second plant in the same picture) or add a new one.</div>
         <input type="file" id="c-file" class="hidden" accept="image/*">
       </div>
       <div class="field" id="c-place-wrap">
-        <label>3. Circle the plant</label>
+        <label>4. Circle the plant</label>
         <div class="placer" id="c-placer"><img id="c-img" alt=""><div class="ring" id="c-ring"></div></div>
         <div class="hint">Tap (or drag) on the plant to move the circle.</div>
         <label style="font-weight:400;font-size:14px;margin-top:8px;display:block">Circle size</label>
         <input type="range" id="c-r" min="10" max="95" value="35">
       </div>
       <div class="field">
-        <label for="c-name">4. Plant name</label>
+        <label for="c-name">5. Plant name</label>
         <input type="text" id="c-name" placeholder="e.g. Monstera">
       </div>
       <div class="field">
@@ -480,6 +498,7 @@
       <div class="field">
         <label for="c-warn">⚠️ Warning (optional)</label>
         <input type="text" id="c-warn" placeholder="e.g. Water overflows easily – pour slowly">
+      </div>
       </div>
       <div id="c-msg" class="msg err hidden"></div>
       <div class="row2">
@@ -540,11 +559,17 @@ function wikiURL(p){
   return "https://en.wikipedia.org/w/index.php?search="+encodeURIComponent(q);
 }
 
+// the houses; their names can be changed in Settings (saved on the phone)
+const HOUSES = [
+  {id:"house1", name:"House 1", emoji:"🏡"},
+  {id:"house2", name:"House 2", emoji:"🏠"},
+];
+// built-in rooms; "house" says which house a room is in
 const BASE_ROOMS = [
-  {id:"living",  name:"Living room", emoji:"🛋️"},
-  {id:"bedroom", name:"Bedroom",     emoji:"🛏️"},
-  {id:"office",  name:"Office",      emoji:"💻"},
-  {id:"kitchen", name:"Kitchen",     emoji:"🍳"},
+  {id:"living",  house:"house1", name:"Living room", emoji:"🛋️"},
+  {id:"bedroom", house:"house1", name:"Bedroom",     emoji:"🛏️"},
+  {id:"office",  house:"house1", name:"Office",      emoji:"💻"},
+  {id:"kitchen", house:"house1", name:"Kitchen",     emoji:"🍳"},
 ];
 
 const BASE_PLANTS = [
@@ -618,23 +643,35 @@ const BASE_PLANTS = [
 ];
 /* ===== end of built-in plants ===== */
 
-const VERSION = "v3.18";
-const KEY = "plant-watering-v1";        // watering ticks
+const VERSION = "v3.19";
+const KEY = "plant-watering-v1";        // watering ticks of House 1 (other houses: KEY-<house id>)
 const CKEY = "plant-watering-custom";   // rooms / plants / photos added on this phone
 const RKEY = "plant-watering-records";  // Hall of Fame
 
-let state = loadJSON(KEY) || fresh();
+const skey = h => h==="house1" ? KEY : KEY+"-"+h;
+const states = {};   // one watering round (ticks + timer) per house
+HOUSES.forEach(h=>{ states[h.id] = loadJSON(skey(h.id)) || fresh(); });
+let house = "house1";   // the house being shown
+let state = states[house];
 let custom = normCustom(loadJSON(CKEY));
-let records = loadJSON(RKEY) || [];   // Hall of Fame: {name, date, plants, ms}
-let ROOMS = [], PLANTS = [];
+let records = loadJSON(RKEY) || [];   // Hall of Fame (shared by all houses): {name, date, plants, ms, house}
+let ALL_ROOMS = [], ALL_PLANTS = [];   // every house
+let ROOMS = [], PLANTS = [];           // only the current house
 rebuild();
+const houseName = h => (custom.houseNames[h] || (HOUSES.find(x=>x.id===h)||{}).name || h);
+const houseEmoji = h => (HOUSES.find(x=>x.id===h)||{}).emoji || "🏠";
+const houseOf = p => (ALL_ROOMS.find(r=>r.id===p.room)||{}).house;
+const houseRooms = h => ALL_ROOMS.filter(r=>r.house===h);
+const housePlants = h => ALL_PLANTS.filter(p=>houseOf(p)===h);
+const isHouse = v => HOUSES.some(h=>h.id===v);
 
 // custom = everything changed on this phone:
 //   rooms/plants = added ones, photos = their pictures,
 //   edits = local changes to built-in plants (by id), hidden = built-in plants removed on this phone
 function normCustom(c){
   c = c || {};
-  return {rooms:c.rooms||[], plants:c.plants||[], photos:c.photos||{}, edits:c.edits||{}, hidden:c.hidden||[]};
+  return {rooms:(c.rooms||[]).map(r=>Object.assign({house:"house1"}, r)),   // older backups: everything was House 1
+          plants:c.plants||[], photos:c.photos||{}, edits:c.edits||{}, hidden:c.hidden||[], houseNames:c.houseNames||{}};
 }
 function pruneRooms(){   // drop added rooms nothing uses any more
   const used = new Set(custom.plants.map(p=>p.room).concat(Object.values(custom.edits).map(e=>e.room)));
@@ -642,16 +679,19 @@ function pruneRooms(){   // drop added rooms nothing uses any more
 }
 function loadJSON(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
 function fresh(){ return {started: Date.now(), watered:{}, room:null}; }
-function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function save(){ states[house] = state; localStorage.setItem(skey(house), JSON.stringify(state)); }
+function saveAllStates(){ HOUSES.forEach(h=>localStorage.setItem(skey(h.id), JSON.stringify(states[h.id]))); }
 function saveCustom(){
   try { localStorage.setItem(CKEY, JSON.stringify(custom)); return true; }
   catch(e){ alert("This phone's storage for the app is full – the last change could not be saved. Delete a few added plants, or use fewer photos."); return false; }
 }
 function rebuild(){
-  ROOMS = BASE_ROOMS.concat(custom.rooms);
+  ALL_ROOMS = BASE_ROOMS.concat(custom.rooms);
   const base = BASE_PLANTS.filter(p=>!custom.hidden.includes(p.id))
                           .map(p=>Object.assign({}, p, custom.edits[p.id]||{}, {base:true}));
-  PLANTS = base.concat(custom.plants).filter(p=>ROOMS.some(r=>r.id===p.room));
+  ALL_PLANTS = base.concat(custom.plants).filter(p=>ALL_ROOMS.some(r=>r.id===p.room));
+  ROOMS = ALL_ROOMS.filter(r=>r.house===house);
+  PLANTS = ALL_PLANTS.filter(p=>ROOMS.some(r=>r.id===p.room));
   // drop photos no plant uses any more
   const used = new Set(custom.plants.map(p=>p.img).concat(Object.values(custom.edits).map(e=>e.img)));
   Object.keys(custom.photos).forEach(k=>{ if(!used.has(k)) delete custom.photos[k]; });
@@ -677,7 +717,7 @@ function fmtDur(ms){
   const t = Math.max(0, Math.round(ms/1000)), h = Math.floor(t/3600), m = Math.floor(t%3600/60), sec = t%60;
   return h ? h+" h "+String(m).padStart(2,"0")+" min" : m ? m+" min "+String(sec).padStart(2,"0")+" s" : sec+" s";
 }
-setInterval(()=>{ if(view==="house1" && state.timerStart && !state.timerEnd) renderTop(); }, 15000);
+setInterval(()=>{ if(isHouse(view) && state.timerStart && !state.timerEnd) renderTop(); }, 15000);
 function fmtTime(ts){
   const d = new Date(ts);
   return d.toLocaleDateString(undefined,{weekday:"short", day:"numeric", month:"short"})+", "+
@@ -693,27 +733,40 @@ function photoCount(p){ return PLANTS.filter(q=>photoKey(q)===photoKey(p)).lengt
 function photoIndex(p){ return PLANTS.filter(q=>photoKey(q)===photoKey(p)).indexOf(p)+1; }
 
 /* =================== navigation =================== */
-const VIEWS = ["home","house1","house2","settings","create","fame"];
+const VIEWS = ["home","settings","create","fame"].concat(HOUSES.map(h=>h.id));
+const section = v => isHouse(v) ? "house1" : v;   // all houses use the same screen
+function setHouse(h){
+  if(h===house) return;
+  house = h; state = states[h]; rebuild();
+  current = ROOMS.some(r=>r.id===state.room) ? state.room : (ROOMS[0]||{}).id;
+  pos = firstOpen(current);
+}
+function newRound(h){
+  states[h] = fresh();
+  if(h===house){ state = states[h]; current = (ROOMS[0]||{}).id; pos = 0; }
+  localStorage.setItem(skey(h), JSON.stringify(states[h]));
+}
 let view = "home", focusId = null;
 function route(){
   const h = location.hash.replace("#","") || "home";
   view = VIEWS.includes(h) ? h : "home";
-  VIEWS.forEach(v=>document.getElementById("v-"+v).classList.toggle("hidden", v!==view));
+  if(isHouse(view)) setHouse(view);
+  ["home","house1","settings","create","fame"].forEach(v=>document.getElementById("v-"+v).classList.toggle("hidden", v!==section(view)));
   document.body.classList.toggle("home", view==="home");
-  document.body.classList.toggle("house", view==="house1");
-  const titles = {home:"🪴 Plant watering", house1:"🏡 House 1", house2:"🏠 House 2", settings:"⚙️ Settings", create:"➕ Add a plant", fame:"🏆 Hall of Fame"};
-  document.getElementById("title").textContent = titles[view];
+  document.body.classList.toggle("house", isHouse(view));
+  const titles = {home:"🪴 Plant watering", settings:"⚙️ Settings", create:"➕ Add a plant", fame:"🏆 Hall of Fame"};
+  document.getElementById("title").textContent = isHouse(view) ? houseEmoji(view)+" "+houseName(view) : titles[view];
   document.getElementById("back").classList.toggle("hidden", view==="home");
   document.getElementById("gear").classList.toggle("hidden", view==="home" || view==="settings" || view==="create");
-  document.getElementById("guide").classList.toggle("hidden", view!=="house1");
-  document.getElementById("hprog").classList.toggle("hidden", view!=="house1");
-  if(view!=="house1") document.getElementById("legend").classList.add("hidden");
+  document.getElementById("guide").classList.toggle("hidden", !isHouse(view));
+  document.getElementById("hprog").classList.toggle("hidden", !isHouse(view));
+  if(!isHouse(view)) document.getElementById("legend").classList.add("hidden");
   if(view==="home"){
-    if(roundDone()){ state = fresh(); current = ROOMS[0].id; pos = 0; save(); }   // finished round → start over from plant #1
+    HOUSES.forEach(h=>{ if(roundDone(h.id)) newRound(h.id); });   // finished round → start over from plant #1
     renderHome();
   }
-  if(view==="house1"){
-    if(!ROOMS.some(r=>r.id===current)) current = ROOMS[0].id;
+  if(isHouse(view)){
+    if(!ROOMS.some(r=>r.id===current)) current = (ROOMS[0]||{}).id;
     const fi = focusId ? roomPlants(current).findIndex(p=>p.id===focusId) : -1;
     pos = fi>=0 ? fi : firstOpen(current); focusId = null;
     if(!state.timerStart && !PLANTS.every(p=>state.watered[p.id])){ state.timerStart = Date.now(); save(); }   // ⏱ starts
@@ -721,7 +774,7 @@ function route(){
   }
   if(view==="settings") renderSettings();
   if(view==="fame") renderFame();
-  if(view!=="house1") document.getElementById("party").classList.add("hidden");
+  if(!isHouse(view)) document.getElementById("party").classList.add("hidden");
   if(view==="create") openCreate(); else editId = null;
   window.scrollTo({top:0});
 }
@@ -732,19 +785,25 @@ document.getElementById("gear").addEventListener("click", ()=>go("settings"));
 
 /* =================== home =================== */
 function renderHome(){
-  const done = PLANTS.filter(p=>state.watered[p.id]).length;
-  document.getElementById("h1-sub").textContent = PLANTS.length+" plants · "+ROOMS.length+" rooms";
+  HOUSES.forEach(h=>{
+    const ps = housePlants(h.id), rs = houseRooms(h.id).filter(r=>ps.some(p=>p.room===r.id));
+    const done = ps.filter(p=>states[h.id].watered[p.id]).length;
+    document.getElementById(h.id+"-name").textContent = houseName(h.id);
+    document.getElementById(h.id+"-sub").textContent = ps.length ? ps.length+" plant"+(ps.length===1?"":"s")+" · "+rs.length+" room"+(rs.length===1?"":"s") : "No plants yet – add them in ⚙️ Settings";
+    document.getElementById(h.id+"-pill").textContent = !ps.length ? "" : done===ps.length ? "✓ All watered" : done+" of "+ps.length+" watered";
+    document.getElementById(h.id+"-pill").classList.toggle("hidden", !ps.length);
+    const tile = document.getElementById(h.id+"-tile"); if(tile) tile.classList.toggle("wip", !ps.length);
+  });
   const best = records.slice().sort((a,b)=>a.ms-b.ms)[0];
   document.getElementById("fame-sub").textContent = records.length
     ? "Best: "+fmtDur(best.ms)
     : "No records yet";
-  document.getElementById("h1-pill").textContent = done===PLANTS.length ? "✓ All watered" : done+" of "+PLANTS.length+" watered";
 }
 
 /* =================== house 1: one plant at a time =================== */
 const roomPlants = id => PLANTS.filter(p=>p.room===id);
 const firstOpen = id => { const ps = roomPlants(id), i = ps.findIndex(p=>!state.watered[p.id]); return i<0 ? ps.length : i; };
-let current = ROOMS.some(r=>r.id===state.room) ? state.room : ROOMS[0].id;
+let current = ROOMS.some(r=>r.id===state.room) ? state.room : (ROOMS[0]||{}).id;
 let pos = firstOpen(current);   // index in the room; ps.length = the "room finished" card
 let busy = false;
 
@@ -782,7 +841,8 @@ function renderTop(){
 
 function cardHTML(){
   const ps = roomPlants(current);
-  if(!ps.length) return '<div class="empty">No plants in this room yet.<br>Add some in ⚙️ Settings.</div>';
+  if(!ps.length) return '<div class="empty">'+(ROOMS.length ? 'No plants in this room yet.' : 'No plants in '+esc(houseName(house))+' yet.')+
+    '<br><button class="btn small" data-addto="'+esc(house)+'" style="max-width:260px;margin:14px auto 0">➕ Add a plant</button></div>';
   if(pos>=ps.length){
     const allDone = PLANTS.every(p=>state.watered[p.id]);
     const room = ROOMS.find(r=>r.id===current);
@@ -833,7 +893,7 @@ function zoomPhoto(){
   zv = {f, Cw, Ch, a, Iw, left, top, base:Iw, min:Math.min(Cw, Ch/a), max:Math.max(Iw, cover)*4};
   placeFrame();
 }
-window.addEventListener("resize", ()=>{ if(view==="house1") zoomPhoto(); });
+window.addEventListener("resize", ()=>{ if(isHouse(view)) zoomPhoto(); });
 
 /* ---- manual zoom: + / − buttons, pinch, drag to pan, mouse wheel.
    The circle lives inside the frame, so it always stays on the plant. */
@@ -913,7 +973,9 @@ function nextOpen(){
 document.addEventListener("click", e=>{
   const nav = e.target.closest("[data-nav]");
   if(nav){ go(nav.dataset.nav); return; }
-  if(view!=="house1") return;
+  const add = e.target.closest("[data-addto]");
+  if(add){ editId = null; createHouse = add.dataset.addto; go("create"); return; }
+  if(!isHouse(view)) return;
   const z = e.target.closest("[data-zoom]");
   if(z){ zoomBy(+z.dataset.zoom); return; }
   const t = e.target.closest("[data-room],[data-toggle],[data-go],#prev,#next");
@@ -974,7 +1036,7 @@ legend.querySelector("summary").addEventListener("click", e=>{ e.preventDefault(
 
 /* =================== hall of fame =================== */
 function saveRecords(){ localStorage.setItem(RKEY, JSON.stringify(records)); }
-function roundDone(){ return PLANTS.length>0 && PLANTS.every(p=>state.watered[p.id]); }
+function roundDone(h=house){ const ps = housePlants(h); return ps.length>0 && ps.every(p=>states[h].watered[p.id]); }
 function renderFame(){
   document.getElementById("fame-done").classList.toggle("hidden", !roundDone());
   const list = records.slice().sort((a,b)=>a.ms-b.ms);
@@ -982,7 +1044,7 @@ function renderFame(){
   document.getElementById("fame-list").innerHTML = list.length ? list.map((r,i)=>
     '<li class="'+(i<3?'top':'')+'"><div class="rank">'+(medal[i]||i+1)+'</div>'+
     '<div class="who"><b>'+esc(r.name)+'</b><span>'+new Date(r.date).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})+
-    ' · '+r.plants+' plants</span></div><div class="tm">'+fmtDur(r.ms)+'</div>'+
+    ' · '+esc(houseName(r.house||"house1"))+' · '+r.plants+' plants</span></div><div class="tm">'+fmtDur(r.ms)+'</div>'+
     '<button class="x" data-delrec="'+r.date+'" aria-label="Delete record">✕</button></li>').join("")
     : '<li style="justify-content:center;color:var(--muted)">No records yet. Water all the plants and save your time! 🏁</li>';
 }
@@ -995,7 +1057,7 @@ document.getElementById("rec-save").addEventListener("click", ()=>{
   const inp = document.getElementById("rec-name"), name = inp.value.trim();
   if(!name){ inp.focus(); inp.placeholder = "Please type your name 🙂"; return; }
   if(!(state.timerStart && state.timerEnd)) return;
-  const rec = {name:name.slice(0,30), date:state.timerEnd, plants:PLANTS.length, ms:state.timerEnd-state.timerStart};
+  const rec = {name:name.slice(0,30), date:state.timerEnd, plants:PLANTS.length, ms:state.timerEnd-state.timerStart, house};
   records = records.filter(r=>r.date!==rec.date).concat(rec);
   saveRecords();
   localStorage.setItem("plant-watering-name", rec.name);
@@ -1052,15 +1114,28 @@ function showMsg(id, text, err){
   const m = document.getElementById(id);
   m.textContent = text; m.classList.toggle("err", !!err); m.classList.remove("hidden");
 }
+let aiHouse = "house1";
 function renderSettings(){
+  const hs = document.getElementById("ai-house");
+  hs.innerHTML = HOUSES.map(h=>'<option value="'+h.id+'">'+esc(houseEmoji(h.id)+' '+houseName(h.id))+'</option>').join("");
+  hs.value = aiHouse;
   document.getElementById("ai-prompt").value = aiPrompt();
+  document.getElementById("house-names").innerHTML = HOUSES.map(h=>
+    '<label>'+h.emoji+' <input type="text" maxlength="30" data-hname="'+h.id+'" value="'+esc(houseName(h.id))+'" placeholder="'+esc(h.name)+'"></label>').join("");
+  document.getElementById("reset-btns").innerHTML = HOUSES.filter(h=>housePlants(h.id).length).map(h=>
+    '<button class="btn small ghost" data-reset="'+h.id+'">'+h.emoji+' '+esc(houseName(h.id))+'</button>').join("") ||
+    '<p style="margin:0">No plants yet.</p>';
   const tag = p => !p.base ? '<i class="tag add">added</i>' : custom.edits[p.id] ? '<i class="tag">edited</i>' : '';
-  let html = ROOMS.map(r=>{
-    const ps = PLANTS.filter(p=>p.room===r.id);
-    if(!ps.length) return '';
-    return '<li class="rh">'+esc(r.emoji+' '+r.name)+'</li>'+ps.map(p=>
-      '<li><div class="t" style="'+thumbStyle(p)+'"></div><div class="i"><b>'+esc(p.name)+'</b><span>'+p.drops+' 💧 '+tag(p)+'</span></div>'+
-      '<button class="edit" data-edit="'+esc(p.id)+'">✏️ Edit</button></li>').join("");
+  let html = HOUSES.map(h=>{
+    const rooms = houseRooms(h.id).map(r=>{
+      const ps = ALL_PLANTS.filter(p=>p.room===r.id);
+      if(!ps.length) return '';
+      return '<li class="rh">'+esc(r.emoji+' '+r.name)+'</li>'+ps.map(p=>
+        '<li><div class="t" style="'+thumbStyle(p)+'"></div><div class="i"><b>'+esc(p.name)+'</b><span>'+p.drops+' 💧 '+tag(p)+'</span></div>'+
+        '<button class="edit" data-edit="'+esc(p.id)+'">✏️ Edit</button></li>').join("");
+    }).join("");
+    return '<li class="hh">'+h.emoji+' '+esc(houseName(h.id))+'</li>'+
+      (rooms || '<li style="border-top:0;color:var(--muted);font-size:14px">No plants yet. <button class="edit" data-addto="'+h.id+'" style="margin-left:auto">➕ Add</button></li>');
   }).join("");
   const hidden = BASE_PLANTS.filter(p=>custom.hidden.includes(p.id));
   if(hidden.length) html += '<li class="rh">🙈 Removed on this phone</li>'+hidden.map(p=>
@@ -1074,15 +1149,25 @@ document.getElementById("mine").addEventListener("click", e=>{
   const rs = e.target.closest("[data-restore]");
   if(rs){ custom.hidden = custom.hidden.filter(id=>id!==rs.dataset.restore); rebuild(); saveCustom(); renderSettings(); }
 });
-document.getElementById("reset").addEventListener("click", ()=>{
-  if(confirm("Start a new watering round? All ticks will be cleared.")){
-    state = fresh(); current = ROOMS[0].id; pos = 0; save(); go("house1");
-  }
+document.getElementById("reset-btns").addEventListener("click", e=>{
+  const b = e.target.closest("[data-reset]"); if(!b) return;
+  const h = b.dataset.reset;
+  if(confirm("Start a new watering round in "+houseName(h)+"? Its ticks will be cleared.")){ newRound(h); go(h); }
+});
+document.getElementById("house-names").addEventListener("change", e=>{
+  const i = e.target.closest("[data-hname]"); if(!i) return;
+  const h = i.dataset.hname, v = i.value.trim().slice(0,30), def = HOUSES.find(x=>x.id===h).name;
+  if(v && v!==def) custom.houseNames[h] = v; else delete custom.houseNames[h];
+  saveCustom(); renderSettings();
+});
+document.getElementById("ai-house").addEventListener("change", e=>{
+  aiHouse = e.target.value; document.getElementById("ai-prompt").value = aiPrompt();
 });
 
 /* ---- backup */
 document.getElementById("export").addEventListener("click", ()=>{
-  const data = {format:"plant-watering-backup-1", app:VERSION, exported:new Date().toISOString(), custom, progress:state, records};
+  // progress = House 1's round (as older versions expect); progressByHouse = every house
+  const data = {format:"plant-watering-backup-1", app:VERSION, exported:new Date().toISOString(), custom, progress:states.house1, progressByHouse:states, records};
   const blob = new Blob([JSON.stringify(data)], {type:"application/json"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -1100,14 +1185,17 @@ document.getElementById("import-file").addEventListener("change", async e=>{
     if(d.format!=="plant-watering-backup-1" || !d.custom || !Array.isArray(d.custom.plants)) throw new Error("This is not a backup file from this app.");
     if(!confirm("Replace the plant changes and watering ticks on this phone with this backup ("+d.custom.plants.length+" added, "+Object.keys(d.custom.edits||{}).length+" edited plants)?")) return;
     custom = normCustom(d.custom);
-    if(d.progress && d.progress.watered) state = d.progress;
+    if(d.progressByHouse) HOUSES.forEach(h=>{ const s = d.progressByHouse[h.id]; if(s && s.watered) states[h.id] = s; });
+    else if(d.progress && d.progress.watered) states.house1 = d.progress;
+    state = states[house]; saveAllStates();
     if(Array.isArray(d.records)){   // merge Hall of Fame records
       d.records.forEach(r=>{ if(r && r.name && r.ms>0 && !records.some(x=>x.date===r.date && x.name===r.name)) records.push(r); });
       saveRecords();
     }
     rebuild();
     if(!saveCustom()) return;
-    save(); renderSettings();
+    current = ROOMS.some(r=>r.id===state.room) ? state.room : (ROOMS[0]||{}).id;
+    renderSettings();
     showMsg("bk-msg", "Backup imported ✓");
   }catch(err){ showMsg("bk-msg", "Could not import: "+err.message, true); }
 });
@@ -1163,7 +1251,7 @@ Rules:
 - drops = how much water per visit: 0 = none, 1 = a little (~100 ml), 2 = medium (~250 ml), 3 = a lot (~500 ml). Assume one visit about every 5-7 days, and that it is currently ${month}.
 - "note" = one short, practical watering tip for that plant.
 - "warning" = optional: only for a real risk (e.g. the pot has no saucer and overflows, toxic to pets). Otherwise "".
-- Use the room names I tell you (existing rooms in the app: ${ROOMS.map(r=>r.name).join(", ")}). If I don't say which room a photo is in, make a sensible guess.
+- Use the room names I tell you (${houseRooms(aiHouse).length ? "existing rooms in this house: "+houseRooms(aiHouse).map(r=>r.name).join(", ") : "this house has no rooms yet"}). If I don't say which room a photo is in, make a sensible guess.
 - Output only the JSON, no other text.`;
 }
 document.getElementById("copy-prompt").addEventListener("click", async e=>{
@@ -1193,14 +1281,14 @@ document.getElementById("ai-file").addEventListener("change", async e=>{
     // rooms: reuse an existing room with the same name, otherwise add it
     const roomMap = {};
     (d.rooms||[]).forEach(r=>{
-      const ex = ROOMS.find(x=>norm(x.name)===norm(r.name) || x.id===r.id);
+      const ex = houseRooms(aiHouse).find(x=>norm(x.name)===norm(r.name) || x.id===r.id);
       if(ex) roomMap[r.id] = ex.id;
-      else { const nr = {id:uid("r-"), name:String(r.name||"Room").slice(0,40), emoji:String(r.emoji||"🪴").slice(0,4)}; custom.rooms.push(nr); roomMap[r.id] = nr.id; }
+      else { const nr = {id:uid("r-"), house:aiHouse, name:String(r.name||"Room").slice(0,40), emoji:String(r.emoji||"🪴").slice(0,4)}; custom.rooms.push(nr); roomMap[r.id] = nr.id; }
     });
     const photoIds = {}; let added = 0; const missing = [];
     for(const p of d.plants){
-      let room = roomMap[p.room] || (ROOMS.concat(custom.rooms).find(x=>x.id===p.room || norm(x.name)===norm(p.room))||{}).id;
-      if(!room){ const nr = {id:uid("r-"), name:String(p.room||"Other").slice(0,40), emoji:"🪴"}; custom.rooms.push(nr); roomMap[p.room] = room = nr.id; }
+      let room = roomMap[p.room] || (houseRooms(aiHouse).concat(custom.rooms.filter(x=>x.house===aiHouse)).find(x=>x.id===p.room || norm(x.name)===norm(p.room))||{}).id;
+      if(!room){ const nr = {id:uid("r-"), house:aiHouse, name:String(p.room||"Other").slice(0,40), emoji:"🪴"}; custom.rooms.push(nr); roomMap[p.room] = room = nr.id; }
       const f = findImg(p.photo);
       if(!f){ missing.push(p.photo || p.name); continue; }
       if(!photoIds[f.name]){ const im = await readImage(f); const pid = uid("ph-"); custom.photos[pid] = im; photoIds[f.name] = pid; }
@@ -1216,23 +1304,25 @@ document.getElementById("ai-file").addEventListener("change", async e=>{
     if(!saveCustom()){ custom = normCustom(loadJSON(CKEY)); rebuild(); return; }
     renderSettings();
     showMsg("ai-msg", "Added "+added+" plant"+(added===1?"":"s")+" ✓"+(missing.length ? " – skipped "+missing.length+" because their photo wasn't uploaded: "+missing.join(", ") : "")+
-            ". Open House 1 to check the circles; delete and re-add any that are off.", !added);
+            ". Open "+houseName(aiHouse)+" to check the circles; delete and re-add any that are off.", !added);
   }catch(err){ showMsg("ai-msg", "Could not import: "+err.message, true); }
 });
 
 /* =================== create mode =================== */
 const draft = {};
 let editId = null;   // set when editing an existing plant
+let createHouse = null;   // house to preselect for a new plant (from a house's "Add a plant" button)
 function openCreate(){
-  const ep = editId && PLANTS.find(p=>p.id===editId);
+  const ep = editId && ALL_PLANTS.find(p=>p.id===editId);
   if(editId && !ep) editId = null;
   document.getElementById("title").textContent = ep ? "✏️ Edit plant" : "➕ Add a plant";
   document.getElementById("c-save").textContent = ep ? "Save changes" : "Save plant";
   document.getElementById("c-editbtns").classList.toggle("hidden", !ep);
   document.getElementById("c-revert").classList.toggle("hidden", !(ep && ep.base && custom.edits[ep.id]));
   Object.assign(draft, ep
-    ? {room:ep.room, photo:{...(ep.img ? {img:ep.img} : {photo:ep.photo}), src:photoSrc(ep), a:photoAspect(ep)}, x:ep.x, y:ep.y, r:ep.r, drops:ep.drops}
-    : {room: ROOMS.some(r=>r.id===current) ? current : ROOMS[0].id, photo:null, x:50, y:50, r:35, drops:2});
+    ? {house:houseOf(ep), room:ep.room, photo:{...(ep.img ? {img:ep.img} : {photo:ep.photo}), src:photoSrc(ep), a:photoAspect(ep)}, x:ep.x, y:ep.y, r:ep.r, drops:ep.drops}
+    : {house:createHouse, room:null, photo:null, x:50, y:50, r:35, drops:2});
+  createHouse = null;
   ["c-name","c-where","c-note","c-warn","c-rname"].forEach(id=>document.getElementById(id).value="");
   if(ep){
     document.getElementById("c-name").value = ep.name||"";
@@ -1242,17 +1332,38 @@ function openCreate(){
   }
   document.getElementById("c-msg").classList.add("hidden");
   document.getElementById("c-r").value = draft.r;
+  renderHouseSel(); renderRooms(); renderDrops(); renderPics(); renderPlacer();
+}
+// step 1: the house. The rest of the form appears once a house is chosen.
+function renderHouseSel(){
+  document.getElementById("c-house").innerHTML = HOUSES.map(h=>
+    '<button data-h="'+h.id+'" class="'+(draft.house===h.id?'on':'')+'"><span>'+h.emoji+'</span>'+esc(houseName(h.id))+'</button>').join("");
+  document.getElementById("c-rest").classList.toggle("hidden", !draft.house);
+}
+// step 2: rooms of the chosen house (or a new one)
+function renderRooms(){
+  const rooms = houseRooms(draft.house);
+  if(draft.room!=="__new" && !rooms.some(r=>r.id===draft.room)){
+    const cr = rooms.find(r=>r.id===states[draft.house||"house1"].room) || rooms[0];
+    draft.room = cr ? cr.id : "__new";
+  }
   const sel = document.getElementById("c-room");
-  sel.innerHTML = ROOMS.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.emoji+' '+r.name)+'</option>').join("") +
+  sel.innerHTML = rooms.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.emoji+' '+r.name)+'</option>').join("") +
                   '<option value="__new">➕ New room…</option>';
   sel.value = draft.room;
-  document.getElementById("c-newroom").classList.add("hidden");
-  renderDrops(); renderPics(); renderPlacer();
+  document.getElementById("c-newroom").classList.toggle("hidden", draft.room!=="__new");
 }
+document.getElementById("c-house").addEventListener("click", e=>{
+  const b = e.target.closest("[data-h]"); if(!b) return;
+  if(draft.house===b.dataset.h) return;
+  draft.house = b.dataset.h; draft.room = null;
+  if(draft.photo && !draft.photo.data) draft.photo = null;   // photos of the other house's rooms don't apply
+  renderHouseSel(); renderRooms(); renderPics(); renderPlacer();
+});
 // existing photos of the chosen room, so a 2nd plant in the same picture is easy
 function roomPhotos(){
   const out = [], seen = new Set();
-  PLANTS.filter(p=>p.room===draft.room).forEach(p=>{
+  ALL_PLANTS.filter(p=>p.room===draft.room).forEach(p=>{
     const k = photoKey(p); if(seen.has(k)) return; seen.add(k);
     out.push(p.img ? {img:p.img, src:photoSrc(p), a:photoAspect(p)} : {photo:p.photo, src:photoSrc(p), a:photoAspect(p)});
   });
@@ -1314,17 +1425,18 @@ document.getElementById("c-r").addEventListener("input", e=>{ draft.r = +e.targe
 document.getElementById("c-save").addEventListener("click", ()=>{
   const name = document.getElementById("c-name").value.trim();
   const err = t => showMsg("c-msg", t, true);
+  if(!draft.house) return err("Please choose the house first.");
   let room = draft.room;
   if(room==="__new"){
     const rn = document.getElementById("c-rname").value.trim();
     if(!rn) return err("Please give the new room a name.");
-    const ex = ROOMS.find(r=>r.name.toLowerCase()===rn.toLowerCase());
+    const ex = houseRooms(draft.house).find(r=>r.name.toLowerCase()===rn.toLowerCase());
     if(ex) room = ex.id;
-    else { const nr = {id:uid("r-"), name:rn.slice(0,40), emoji:(document.getElementById("c-remoji").value.trim()||"🪴").slice(0,4)}; custom.rooms.push(nr); room = nr.id; }
+    else { const nr = {id:uid("r-"), house:draft.house, name:rn.slice(0,40), emoji:(document.getElementById("c-remoji").value.trim()||"🪴").slice(0,4)}; custom.rooms.push(nr); room = nr.id; }
   }
   if(!draft.photo) return err("Please add or choose a photo.");
   if(!name) return err("Please enter the plant's name.");
-  const ep = editId && PLANTS.find(q=>q.id===editId);
+  const ep = editId && ALL_PLANTS.find(q=>q.id===editId);
   const p = {id: ep ? ep.id : uid("c-"), room, name:name.slice(0,60), x:draft.x, y:draft.y, r:draft.r, drops:draft.drops,
              where:document.getElementById("c-where").value.trim().slice(0,120),
              note:document.getElementById("c-note").value.trim().slice(0,240),
@@ -1338,20 +1450,24 @@ document.getElementById("c-save").addEventListener("click", ()=>{
   pruneRooms();
   rebuild();
   if(!saveCustom()){ custom = normCustom(loadJSON(CKEY)); rebuild(); return; }
+  HOUSES.forEach(h=>{ if(h.id!==draft.house && states[h.id].watered[p.id]){ delete states[h.id].watered[p.id]; } });   // moved to another house
+  saveAllStates();
+  const target = draft.house;
+  setHouse(target); rebuild();
   current = room; state.room = room; save();
-  editId = null; focusId = p.id; go("house1");
+  editId = null; focusId = p.id; go(target);
 });
 document.getElementById("c-delete").addEventListener("click", ()=>{
-  const ep = PLANTS.find(q=>q.id===editId); if(!ep) return;
+  const ep = ALL_PLANTS.find(q=>q.id===editId); if(!ep) return;
   if(!confirm('Remove "'+ep.name+'"'+(ep.base ? ' on this phone? You can restore it later in Settings.' : '? This cannot be undone.'))) return;
   if(ep.base){ custom.hidden.push(ep.id); delete custom.edits[ep.id]; }
   else custom.plants = custom.plants.filter(q=>q.id!==ep.id);
-  delete state.watered[ep.id]; save();
+  HOUSES.forEach(h=>delete states[h.id].watered[ep.id]); saveAllStates();
   pruneRooms(); rebuild(); saveCustom();
   editId = null; go("settings");
 });
 document.getElementById("c-revert").addEventListener("click", ()=>{
-  const ep = PLANTS.find(q=>q.id===editId); if(!ep || !ep.base) return;
+  const ep = ALL_PLANTS.find(q=>q.id===editId); if(!ep || !ep.base) return;
   if(!confirm('Undo all your changes to "'+ep.name+'"?')) return;
   delete custom.edits[ep.id];
   pruneRooms(); rebuild(); saveCustom();
@@ -1445,7 +1561,7 @@ function celebrate(soundPlayed){
 document.getElementById("party-close").addEventListener("click", ()=>{ document.getElementById("party").classList.add("hidden"); go("fame"); });
 
 // splash: logo + version for a moment, then fade away
-document.getElementById("splash-v").textContent = VERSION+" · 2026-12-18";
+document.getElementById("splash-v").textContent = VERSION+" · 2026-12-19";
 setTimeout(()=>document.getElementById("splash").classList.add("out"), 1400);
 setTimeout(()=>document.getElementById("splash").remove(), 2000);
 
